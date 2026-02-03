@@ -9,6 +9,7 @@
         the ImageJ/Fiji/JIPipe process.
         <p>If JIPipe is still not starting, and you are running a newly installed Windows, you can try to install the <a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">Visual C++ Runtime</a>,
         which might not be at this point available.</p>
+        <p>Another cause may be a space within your Windows username. Please go to <path>C:\Users</path> and check the name of your user folder. If it has a space, then instead try to download the portable JIPipe package and extract it to another drive or directly to <path>C:\</path></p>
     </chapter>
     <chapter title="Linux/macOS: R or TesseractOCR crash">
         Save the project, so JIPipe can put the temporary directory into a different location.
