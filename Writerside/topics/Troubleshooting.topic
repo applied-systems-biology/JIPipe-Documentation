@@ -125,6 +125,10 @@
         </code-block>
         You may be logged in into ORAS. Open a console and type
         <code-block lang="bash">
+            oras logout ghcr.io
+        </code-block>
+        If this command does not work, try
+        <code-block lang="bash">
             oras logout
         </code-block>
     </chapter>
