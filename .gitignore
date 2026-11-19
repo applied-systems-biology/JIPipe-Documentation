@@ -5,3 +5,8 @@ pdfSourceJ.html
 
 # superpowers execution scratch (ledger, briefs, review packages)
 .superpowers/sdd/
+.venv/
+site/
+__pycache__/
+.pytest_cache/
+.pytest_tmp_docs/
