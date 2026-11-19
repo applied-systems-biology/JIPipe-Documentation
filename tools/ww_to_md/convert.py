@@ -291,6 +291,17 @@ class Converter:
         # real page directory for link/asset relativity.
         self.current_page_dir = os.path.dirname(self.venue.get(source) or source)
         self._heading_level = heading_level
+        # Topic-level ``<var>`` definitions (direct ``<topic>`` children)
+        # scope their values to this one topic — Writerside's per-topic
+        # defaults (e.g. an empty ``id_postfix``). Merged over the instance
+        # variables; each conversion owns its map, so nothing leaks across
+        # topics.
+        root = _parse(xhtml)
+        if root is not None and isinstance(root.tag, str) and root.tag == "topic":
+            topic_vars = {var.get("name"): var.get("value") or ""
+                          for var in root.findall("var") if var.get("name")}
+            if topic_vars:
+                self.variables = {**self.variables, **topic_vars}
         xhtml = inject_title(xhtml, page_title, Path(source).stem)
 
         h1 = None
@@ -376,17 +387,21 @@ class Converter:
         # Headings keep their ids via ``{ #… }`` (``_render_chapter``);
         # every other id-bearing block would lose its anchor, so an
         # explicit raw-HTML anchor keeps in-page ``#…`` links resolvable.
-        if el.get("id") and el.tag != "chapter":
-            rendered = f"{self._anchor_prefix(el)}\n\n{rendered}"
+        if el.tag != "chapter":
+            prefix = self._anchor_prefix(el)
+            if prefix:
+                rendered = f"{prefix}\n\n{rendered}"
         return rendered
 
     def _anchor_prefix(self, el: etree._Element) -> str:
         """``<a id="…"></a>`` for a non-heading element that carries an id.
 
+        The id is substituted (topic-level ``%var%`` tokens resolve) and
         MkDocs registers anchors from any raw-HTML ``id`` attribute, so
-        this keeps source ids (img, tab, …) linkable.
+        this keeps source ids (img, tab, …) linkable. Empty after
+        substitution (e.g. an id that *is* an empty var) → no anchor.
         """
-        element_id = el.get("id")
+        element_id = subst(el.get("id") or "", self.variables)
         return f'<a id="{element_id}"></a>' if element_id else ""
 
     def _render_topic(self, el: etree._Element) -> str:
@@ -395,7 +410,7 @@ class Converter:
     def _render_chapter(self, el: etree._Element) -> str:
         level = self._heading_level + 1
         title = subst(el.get("title") or el.get("id") or "Untitled", self.variables).strip()
-        element_id = el.get("id")
+        element_id = subst(el.get("id") or "", self.variables) or None
         self.anchors.append((level, element_id or _slug(title)))
         head = f"{'#' * level} {title}"
         if element_id:

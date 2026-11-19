@@ -30,6 +30,20 @@ def test_inline_no_space_before_shortcut():
     assert 'or press ++"F12"++ to reset' in out
     assert "press++" not in out
 
+def test_topic_level_vars_substitute_into_ids():
+    # Review round 1: a topic-level ``<var>`` (direct ``<topic>`` child)
+    # scopes its value to this topic; ids carrying ``%name%`` resolve in
+    # both the raw-HTML anchor and the chapter's ``{ #… }``.
+    source = ('<topic title="T">'
+              '<var name="id_postfix"></var>'
+              '<note id="data_storage_info%id_postfix%">Store it.</note>'
+              '<chapter title="C" id="chapter%id_postfix%">x</chapter>'
+              '</topic>')
+    out = Converter(VENUE, VARS).convert_text(source, "concepts/starter.md", "T", 2)
+    assert '<a id="data_storage_info"></a>' in out
+    assert "{ #chapter }" in out
+    assert "%id_postfix%" not in out
+
 def test_ui_path_is_bold_with_arrows_and_closing_period_kept():
     out = md("<ui-path>Help | Data type documentation</ui-path>.")
     assert "**Help → Data type documentation**." in out

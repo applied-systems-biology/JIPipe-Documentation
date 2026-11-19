@@ -59,7 +59,7 @@ The R script will also have the following functions:
 
 To copy data from the JIPipe into an R variable you will need to use the JIPipe-provided functions to either directly import a *data.frame* or manually load data from the [row storage path](../references/jipipe-data-table-format.md).
 
-<a id="data_storage_info%id_postfix%"></a>
+<a id="data_storage_info"></a>
 
 !!! note
 

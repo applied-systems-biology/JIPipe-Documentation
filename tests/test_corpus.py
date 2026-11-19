@@ -90,3 +90,40 @@ def test_real_corpus_loses_no_words(tmp_path):
         if lost:
             missing[topic] = sorted(lost)[:10]
     assert missing == {}, missing
+
+
+def test_real_corpus_leaks_no_defined_variables(tmp_path):
+    """Post-condition (review round 1): every ``%name%`` token that a
+    ``v.list`` or topic-level ``<var>`` defines must be substituted — a
+    leak lands in emitted anchors/headings verbatim. Undefined tokens
+    (e.g. the literal Windows path ``%APPDATA%``) are content and stay.
+    """
+    from ww_to_md.cli import write_docs
+
+    out = tmp_path / "docs"
+    assert write_docs([TOPICS], out, copy_assets=False) == 0
+
+    # Defined names: v.list plus every topic's top-level ``<var>`` children.
+    defined = set(build_vars_vlist())
+    for source in sorted(TOPICS.glob("*.topic")):
+        text = source.read_text(encoding="utf-8")
+        for entity, reference in _ENTITIES.items():
+            text = text.replace(entity, reference)
+        root = ET.fromstring(text.encode("utf-8"), ET.XMLParser(recover=True))
+        if root is not None and root.tag == "topic":
+            defined.update(var.get("name") for var in root.findall("var")
+                           if var.get("name"))
+
+    leaked: dict[str, set[str]] = {}
+    for page in out.rglob("*.md"):
+        for match in re.finditer(r"%([a-z_][a-z0-9_]*)%", page.read_text(encoding="utf-8")):
+            if match.group(1) in defined:
+                leaked.setdefault(page.relative_to(out).as_posix(), set()).add(match.group(1))
+    assert leaked == {}, leaked
+
+
+def build_vars_vlist() -> dict[str, str]:
+    """The instance variables (``Writerside/v.list``)."""
+    from ww_to_md.text import build_vars
+
+    return build_vars(REPO / "Writerside" / "v.list")

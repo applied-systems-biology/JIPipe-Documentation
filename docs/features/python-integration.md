@@ -105,7 +105,7 @@ Depending on which kind of data you want to use, you will have the following opt
 
     If the data type is neither a table nor an image, you can obtain the [row folder](../references/jipipe-data-table-format.md) that contains the file(s) that represent the data.
 
-    <a id="data_storage_info%id_postfix%"></a>
+    <a id="data_storage_info"></a>
 
     !!! note
 
