@@ -1,4 +1,4 @@
-## Memory management
+# Memory management
 
 <a id="Memory-management"></a>
 
@@ -12,7 +12,7 @@ Computers have three main memory types:
 
 If you run out of memory in one of these categories, you will experience problems like crashes and slowdowns.
 
-### Preventing HDD/SSD space issues
+## Preventing HDD/SSD space issues
 
 While most modern PCs are equipped with sufficient hard drive space, you still may want to regularly remove temporary files left behind by JIPipe workflows.
 
@@ -22,7 +22,7 @@ If you save a project into a directory and execute it in any form, you will noti
 
 It is thus a good idea to regularly remove such directories if you are sure that JIPipe is currently not running.
 
-### Monitoring RAM usage
+## Monitoring RAM usage
 
 The available random access memory (RAM) of a PC is usually considerably lower than the available disk space. For example, current consumer PCs have over 1TB HDD space, but may only have up to 16GB RAM.
 
@@ -36,7 +36,7 @@ You can prevent this by following a few tips:
 - JIPipe's [way of batch processing](batch-processing.md) makes it susceptible to unnecessarily using large amounts of memory for batch processing tasks. Use [graph partitions](../user-interface/graph-partitions.md) to create loops.
 - You can also split up your data yourself and run it in batches if you do not want to use [graph partitions](../user-interface/graph-partitions.md).
 
-### Monitoring vRAM usage
+## Monitoring vRAM usage
 
 JIPipe itself does not actively allocate memory space on your graphics card. This is usually done by third-party tools, especially ones that are related to AI/deep learning (e.g., Cellpose) if they are running in GPU mode.
 

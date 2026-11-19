@@ -1,10 +1,10 @@
-### Adaptive parameters
+# Adaptive parameters
 
 <a id="Adaptive-parameters"></a>
 
 Adaptive parameters allow to dynamically calculate the parameter values using an [expression](../../concepts/expressions.md) , even if the parameter itself is not expression-based. The feature is for example useful, if you want to set the radius of a median filter based on a precalculated value stored within [annotations](../../concepts/annotations.md).
 
-#### Creating an adaptive parameter
+## Creating an adaptive parameter
 
 To make a parameter adaptive, click the ![Button](../../assets/images/caret-down.png){ loading=lazy } button next to the parameter and select **Make parameter adaptive** .
 
@@ -18,7 +18,7 @@ To make a parameter adaptive, click the ![Button](../../assets/images/caret-down
 
     ![Screenshot](../../assets/images/ui_edit_parameters_adaptive_configuration.png){ loading=lazy }
 
-#### Removing adaptive parameters
+## Removing adaptive parameters
 
 To make a parameter static again, click the ![Button](../../assets/images/caret-down.png){ loading=lazy } button next to the parameter and select **Make parameter static** . ![Screenshot](../../assets/images/ui_edit_parameters_make_adaptive_static.png){ loading=lazy }
 
@@ -26,7 +26,7 @@ To make a parameter static again, click the ![Button](../../assets/images/caret-
 
     You can also do this from within the adaptive parameter configuration window that can be opened by navigating to **Adaptive → Configure → Overridden parameters** .
 
-#### Editing adaptive parameters
+## Editing adaptive parameters
 
 Adaptive parameters are parameters that are generated just before the workload is executed. They are generated *after* [external parameters](external-parameters.md) are obtained, meaning that you can override/modify those. Adaptive parameters are also applied per [iteration step](../../concepts/batch-processing.md) and thus can be generated from annotations.
 
@@ -52,7 +52,7 @@ To learn about the required JSON syntax for a parameter, we recommend to use the
 
 ![Parameter explorer](../../assets/images/ui_parameter_explorer_example.png){ loading=lazy } Based on the knowledge gained from the parameter explorer, adapt the adaptive parameter expression to generate anb appropriate JSON string.
 
-##### Example
+### Example
 
 In this example, we want to make the parameter **Threshold annotation** of the **Auto threshold 2D** node adaptive. ![Screenshot](../../assets/images/ui_edit_parameters_adaptive_custom_complex_parameter_example.png){ loading=lazy } The parameter explorer reveals that the parameter is complex due to the JSON code involving objects or lists. ![Screenshot](../../assets/images/ui_edit_parameters_adaptive_custom_complex_parameter_example.png){ loading=lazy } In this example, we want to determine the written annotation name via an adaptive parameter. Additionally, we enable the generation of a threshold annotation by setting the value of `enabled` to `true`.
 

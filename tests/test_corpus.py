@@ -127,3 +127,54 @@ def build_vars_vlist() -> dict[str, str]:
     from ww_to_md.text import build_vars
 
     return build_vars(REPO / "Writerside" / "v.list")
+
+
+def _headings_outside_fences(text: str) -> list[str]:
+    """Heading lines (``^#… ``) of *text*, skipping fenced blocks — bash/
+    java comments inside fences are not headings."""
+    headings: list[str] = []
+    in_fence = False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if not in_fence and re.match(r"#{1,6} ", line):
+            headings.append(line)
+    return headings
+
+
+def test_real_corpus_titles_are_h1_and_unique(tmp_path):
+    """R-16 post-condition: every converted page starts with a level-1
+    title and no page carries a second ``# `` heading (no duplicate
+    page-title headings in the built site)."""
+    from ww_to_md.cli import write_docs
+
+    out = tmp_path / "docs"
+    assert write_docs([TOPICS], out, copy_assets=False) == 0
+    offenders: dict[str, list[str]] = {}
+    for page in sorted(out.rglob("*.md")):
+        headings = _headings_outside_fences(page.read_text(encoding="utf-8"))
+        problems = []
+        if not headings or not headings[0].startswith("# "):
+            problems.append(f"first heading not H1: {headings[:1]}")
+        extra = [h for h in headings if h.startswith("# ")]
+        if len(extra) > 1:
+            problems.append(f"{len(extra)} H1s: {extra[:3]}")
+        if problems:
+            offenders[page.relative_to(out).as_posix()] = problems
+    assert offenders == {}, offenders
+
+
+def test_real_corpus_deep_page_chapters_are_h2(tmp_path):
+    """R-16 covering test: a depth-3 venue page takes its title as ``#``
+    and its top-level chapters as ``##`` (the old web help's flat scheme)."""
+    from ww_to_md.cli import write_docs
+
+    out = tmp_path / "docs"
+    assert write_docs([TOPICS], out, copy_assets=False) == 0
+    text = (out / "user-interface" / "nodes" / "adding-nodes.md").read_text(encoding="utf-8")
+    assert text.startswith("# Adding nodes\n")
+    headings = _headings_outside_fences(text)
+    assert headings[0] == "# Adding nodes"
+    assert "## Add nodes panel" in headings
+    assert "## Find matching node dialog" in headings

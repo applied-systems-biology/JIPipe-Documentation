@@ -1,4 +1,4 @@
-### Editing parameters
+# Editing parameters
 
 <a id="Editing-parameters"></a>
 
@@ -28,13 +28,13 @@ All parameters relevant to a node are displayed in the **Parameters** tab that c
 
     Next to the ![Help](../../assets/images/help.png){ loading=lazy } button, you can find a ![Menu](../../assets/images/caret-down.png){ loading=lazy } menu button that offers a variety of commands related to the parameter, including copy/paste, resetting the parameter to the default value, and making the parameter [adaptive](#chapter_adaptive_parameters).
 
-#### Adaptive parameters { #chapter_adaptive_parameters }
+## Adaptive parameters { #chapter_adaptive_parameters }
 
 Adaptive parameters allow to dynamically calculate the parameter values using an [expression](../../concepts/expressions.md) , even if the parameter itself is not expression-based. The feature is for example useful, if you want to set the radius of a median filter based on a precalculated value stored within [annotations](../../concepts/annotations.md).
 
 You can learn more about adaptive parameters [here](adaptive-parameters.md).
 
-#### External parameters { #chapter_external_parameters }
+## External parameters { #chapter_external_parameters }
 
 External parameters are used if you want to run a node for multiple parameter sets. For example, you want to run a **Median filter 2D** with radii 3, 5, 7, and 12 without creating four copies of the node. As the feature was designed to handle parameter *set* , you even make more advanced arrangements of multiple parameter combinations to be tested.
 

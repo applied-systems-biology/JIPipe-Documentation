@@ -1,4 +1,4 @@
-## Installation
+# Installation
 
 <div class="grid cards" markdown>
 

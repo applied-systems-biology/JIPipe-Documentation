@@ -1,10 +1,10 @@
-### Adding nodes
+# Adding nodes
 
 <a id="Adding-nodes"></a>
 
 Nodes can be added via the **Add nodes** panel or the **Find matching node** dialog. This article will explain both methods of inserting new processing steps into a pipeline.
 
-#### Add nodes panel
+## Add nodes panel
 
 The **Add nodes** panel can be (by default) found at the left [sidebar](../pipeline-editor.md). ![Add nodes panel](../../assets/images/ui_sidebar_add_nodes_annotated.png){ loading=lazy } The panel has three main components:
 
@@ -64,7 +64,7 @@ The **Add nodes** panel can be (by default) found at the left [sidebar](../pipel
 
     <video controls preload="metadata" poster="../../assets/images/video_add_nodes_drag.png" src="../../assets/images/video_add_nodes_drag.mp4"></video>
 
-#### Find matching node dialog
+## Find matching node dialog
 
 An alternative mode of adding new nodes is to use the **Find matching node** command of a slot. It can be triggered from the context menu that can be opened by right-clicking the slot or by clicking the ![Configure](../../assets/images/configure.png){ loading=lazy } configuration button that is located at the slot's datatype icon and by then navigating to **Find matching node ...** item. You can also double-click the slot.
 

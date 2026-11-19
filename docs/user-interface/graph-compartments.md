@@ -1,4 +1,4 @@
-## Graph compartments
+# Graph compartments
 
 <a id="Graph-compartments"></a>
 
@@ -14,7 +14,7 @@ Graph compartments are JIPipe's main mode of visually separating the workflow in
 
     Compartments are different from [partitions](graph-partitions.md) that allow to tell JIPipe how to execute certain parts of the pipeline.
 
-### Creating compartments
+## Creating compartments
 
 JIPipe always organizes pipelines into compartments. Just by default, there is only one ("Analysis") present that is opened immediately upon creating a new project. To create a new compartment, open the **Compartments** tab by either navigating to the tab (if present) or by clicking the **Compartments** button at the top-right of the window. ![Accessing the compartments editor](../assets/images/ui_compartments_editor_access.png){ loading=lazy } In the compartments editor, you can either drag the **Graph compartment** node into the pipeline or double-click the item, similar to how the [Add nodes](nodes/adding-nodes.md) panel behaves for workflow graphs.
 
@@ -26,7 +26,7 @@ The workflow represented by the compartment can be opened by double-clicking it.
 
     Compartments are represented by special nodes and have the same or similar operations to functional nodes. You can apply most of the principles behind the [workflow graph editor](pipeline-editor.md).
 
-### Connecting compartments
+## Connecting compartments
 
 By default, no data is passed between compartments. The data transfer is established by adding one or multiple outputs to the source compartment and connecting it to the **Input** slot of the target compartment.
 
@@ -34,7 +34,7 @@ Outputs are created similar to workflow-nodes by clicking the ![add](../assets/i
 
 ![Adding compartment output](../assets/images/ui_compartments_add_output.png){ loading=lazy } The resulting output then can be connected to the input. ![Connected compartment](../assets/images/ui_compartments_connected_output.png){ loading=lazy } To determine which data should be passed to the other compartment, connect data to the newly created **Output** node that appeared in the source compartment. ![Connected inside the compartment](../assets/images/ui_compartments_connected_output_2.png){ loading=lazy } The output node is an **IO interface** node that passes data from the source to the target compartment. Here you then can connect it to the workflow. ![Connection in the target compartment](../assets/images/ui_compartments_connected_output_3.png){ loading=lazy }
 
-### Executing compartments
+## Executing compartments
 
 Compartment nodes within the **Compartments** editor have a ![Run](../assets/images/run-play.png){ loading=lazy } button that is internally connected to the output IO interface nodes. The same applies to the **Results** panel of a compartment node.
 
@@ -46,7 +46,7 @@ This feature allows to run parts of the pipeline without navigating into the com
 
 <video controls preload="metadata" poster="../assets/images/video_ui_compartments_run.png" src="../assets/images/video_ui_compartments_run.mp4"></video>
 
-### Compartment parameters
+## Compartment parameters
 
 To ensure that users of your workflow are not required to navigate through your pipeline to change parameters, you can connect parameters from within your workflow to the compartment node.
 

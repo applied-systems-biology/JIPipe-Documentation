@@ -1,4 +1,4 @@
-## ImageJ macro support
+# ImageJ macro support
 
 <a id="ImageJ-macro-support"></a>
 
@@ -8,7 +8,7 @@ JIPipe supports the execution of *most* ImageJ macros through a node:
 
 :   Executes the macro for each [iteration step](../concepts/batch-processing.md). Each slot receives *exactly one* data item per step.
 
-### Background
+## Background
 
 The integration works by first making the incoming data available as objects (images, tables, etc.) that can be accessed through standard ImageJ macros. See the [ImageJ scripting documentation](https://imagej.net/Scripting) for more details. After the execution of the macro, JIPipe gathers outputs and converts them back into JIPipe-accessible data.
 
@@ -22,7 +22,7 @@ Due to the limited set of data types supported by ImageJ, JIPipe will apply the 
 
 While other data types are technically supported, they may behave unexpectedly.
 
-### Writing ImageJ macros
+## Writing ImageJ macros
 
 You will need to adapt your macro code to work with how JIPipe interacts with ImageJ. A good way to get started is the following code that applies a Gaussian blur macro to each image received by the input `Input` and returns the resulting image back to JIPipe by renaming the output image `Output` (the name of the output slot):
 
@@ -38,7 +38,7 @@ run("Gaussian Blur...", "sigma=2");
 rename("Output");
 ```
 
-### Passing parameters
+## Passing parameters
 
 You can create macro parameters that will be automatically injected into the macro code by JIPipe. To do this, click the **Edit** button within the **Macro parameters** category and create a new parameter. The key will be used as a variable name in the macro code.
 

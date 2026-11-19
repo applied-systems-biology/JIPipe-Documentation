@@ -1,4 +1,4 @@
-### Running nodes
+# Running nodes
 
 <a id="Running-nodes"></a>
 

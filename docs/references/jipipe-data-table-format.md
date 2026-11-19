@@ -1,4 +1,4 @@
-## JIPipe data table format
+# JIPipe data table format
 
 <a id="JIPipe-data-table-format"></a>
 

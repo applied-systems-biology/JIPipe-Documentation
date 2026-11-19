@@ -1,10 +1,10 @@
-### Filament measurements
+# Filament measurements
 
 <a id="Filament-measurements"></a>
 
 The filament toolkit can calculate measurements for vertices, edges, and filament components. ![Nodes overview](../../assets/images/filaments_measurement_nodes.png){ loading=lazy }
 
-#### Measuring vertices { #vertices }
+## Measuring vertices { #vertices }
 
 Use the **Measure filament vertices** node to extract the measurements of all vertices into a table. The following measurements will be generated:
 
@@ -25,7 +25,7 @@ Use the **Measure filament vertices** node to extract the measurements of all ve
 | Metadata keys | Additional columns are added based on available vertex metadata keys. The columns are named according to the metadata key. The column contains numbers if all vertex metadata values can be converted into numbers, otherwise the column contains strings. Please note for your further processing that columns may be missing if the metadata is not present. Use the **Add table columns** node to add missing columns back into the table if needed. |
 | Value backups | If you stored vertex value backups, they will be placed into columns `.value.[backup key]` |
 
-#### Measuring edges { #edges }
+## Measuring edges { #edges }
 
 Use the **Measure filament edges** node to generate a results table containing edge measurements.
 
@@ -45,7 +45,7 @@ The table will have the following structure:
 | `target.*` | All [measurements](#vertices) of the target vertex, but the columns are prefixed with `target.` , for example `target.value` |
 | Metadata keys | Additional columns are added based on available edge metadata keys. The columns are named according to the metadata key. The column contains numbers if all edge metadata values can be converted into numbers, otherwise the column contains strings. Please note for your further processing that columns may be missing if the metadata is not present. Use the **Add table columns** node to add missing columns back into the table if needed. |
 
-#### Measuring filament components
+## Measuring filament components
 
 Use the **Measure filament components** node to generate measurements for each filament component.
 
@@ -112,7 +112,7 @@ The table will have one row per component and has the following structure:
 | `avgVertexValue` | The average vertex value. |
 | `physicalSizeUnit` | The consensus physical size unit. |
 
-##### Radius correction { #radius_correction_info }
+### Radius correction { #radius_correction_info }
 
 Classic length measurement just summarizes the length of all edges. This may yield shorter than expected lengths, as the radius of end points is not considered in the calculations.
 
@@ -120,11 +120,11 @@ Radius-corrected length measurements add the radius of each degree-1 vertex, and
 
 ![Explanation](../../assets/images/filaments_measurement_radius_corrected.png){ loading=lazy }
 
-##### Simplified graph { #simplified_graph_info }
+### Simplified graph { #simplified_graph_info }
 
 The simplified graph is calculated by skipping all degree-2 vertices and directly connecting the lines. You can explicitly calculate the simplified graph by using the node **Simplify filaments**. ![Example](../../assets/images/filaments_simplified_example.png){ loading=lazy }
 
-##### Bounding box measurements { #bounding_measurements_info }
+### Bounding box measurements { #bounding_measurements_info }
 
 There are two possible bounding box measurements for filaments, one that is based around the vertex center, and another that also incorporates the vertex radius.
 

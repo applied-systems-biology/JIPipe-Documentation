@@ -1,10 +1,10 @@
-### Filament creation
+# Filament creation
 
 <a id="Filament-creation"></a>
 
 The standard way of generating a filament graph requires an already existing mask image or ROI that contains the objects to be converted into filaments.
 
-#### Converting masks to filaments
+## Converting masks to filaments
 
 The most commonly used mode of obtaining filament data involves an existing mask/skeleton image.
 
@@ -15,7 +15,7 @@ The most commonly used mode of obtaining filament data involves an existing mask
         Both nodes produce the same data type. The difference is that the 2D filament converter marks the filaments as 2D by setting the Z voxel size to zero.
 3. The resulting filament has a very high resolution, as the conversion algorithm generates vertices on a pixel-level. To make filament-based operations more performant and to suppress issues caused by the skeletonization, post-process the filament data with **Smooth filaments** that will merge vertices based on distance (by default 5 pixels).
 
-##### Example
+### Example
 
 === "Input"
 
@@ -31,7 +31,7 @@ The most commonly used mode of obtaining filament data involves an existing mask
 
 [Download pipeline](../../assets/resources/filaments-create-from-mask-example.zip)
 
-#### Converting ROI to filaments
+## Converting ROI to filaments
 
 ImageJ 2D ROIs are points that are connected to form an outline around an area. This similarity enables the direct conversion of ROIs to filaments.
 
@@ -45,7 +45,7 @@ ImageJ 2D ROIs are points that are connected to form an outline around an area. 
 2. Convert the ROI data into filaments via **Convert 2D ROI to filaments**.
 3. The resulting filament may have a very high resolution. While optional for ROI to filament conversion, a **Smooth filaments** that will merge vertices based on distance (by default 5 pixels) can be useful.
 
-##### Example
+### Example
 
 === "ROI"
 

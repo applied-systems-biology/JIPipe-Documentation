@@ -1,4 +1,4 @@
-## Pipeline editor
+# Pipeline editor
 
 <a id="Pipeline-editor"></a>
 
@@ -27,7 +27,7 @@ The pipeline/workflow editor is the central component of JIPipe, as it allows yo
 
     If you need a quick reminder on how to begin with the creation of pipelines, go to the **Quick help** panel, which will briefly guide you through the basics.
 
-### Workflow
+## Workflow
 
 The workflow contains [nodes](nodes/index.md) that are connected into a pipeline. ![Small pipeline](../assets/images/example_small_pipeline_1.png){ loading=lazy }
 
@@ -35,7 +35,7 @@ The workflow contains [nodes](nodes/index.md) that are connected into a pipeline
 
     You will need to add nodes into the pipeline yourself. You can learn more about the [**Add nodes** panel](nodes/adding-nodes.md) below.
 
-#### Navigation
+### Navigation
 
 `Moving the view`
 
@@ -61,7 +61,7 @@ The workflow contains [nodes](nodes/index.md) that are connected into a pipeline
 
     <video controls preload="metadata" poster="../assets/images/video_ui_zoom.png" src="../assets/images/video_ui_zoom.mp4"></video>
 
-#### Node editing
+### Node editing
 
 <a id="node_editing_deflist"></a>
 
@@ -89,7 +89,7 @@ The workflow contains [nodes](nodes/index.md) that are connected into a pipeline
 
     <video controls preload="metadata" poster="../assets/images/video_ui_disconnecting_nodes.png" src="../assets/images/video_ui_disconnecting_nodes.mp4"></video>
 
-### Sidebars { #chapter_sidebar }
+## Sidebars { #chapter_sidebar }
 
 The following overview will briefly explain the purpose of each side panel. Please note that panels marked with an * are not always shown.
 
@@ -193,13 +193,13 @@ The following overview will briefly explain the purpose of each side panel. Plea
 
     ![Screenshot](../assets/images/ui_sidebar_log.png){ loading=lazy }
 
-### Editing tools
+## Editing tools
 
 ![Annotated toolbar](../assets/images/ui_toolbar_annotated.png){ loading=lazy }
 
 The toolbar displayed above the pipeline editor contains the following commands:
 
-#### ❶ Node tools
+### ❶ Node tools
 
 The first tool category involves operations that are related to moving and connecting nodes.
 
@@ -239,7 +239,7 @@ The first tool category involves operations that are related to moving and conne
 
     <video controls preload="metadata" poster="../assets/images/video_ui_graph_editor_tool_rewire.png" src="../assets/images/video_ui_graph_editor_tool_rewire.mp4"></video>
 
-#### ❷ Graph annotation tools
+### ❷ Graph annotation tools
 
 The second category involves tools for creating graph annotations (e.g. text boxes) that are useful for annotating the pipeline.
 
@@ -283,11 +283,11 @@ The second category involves tools for creating graph annotations (e.g. text box
 
     ![Example](../assets/images/graph_annotation_image.png){ loading=lazy }
 
-#### ❸ Context-based commands
+### ❸ Context-based commands
 
 After the graph annotation tools, the toolbar displays actions that are based on the current selection of nodes. This means that none are displayed if you did not select a node.
 
-#### ❹ Additional commands
+### ❹ Additional commands
 
 Finally, the toolbar contains a variety of additional useful commands.
 

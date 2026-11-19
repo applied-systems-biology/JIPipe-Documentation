@@ -77,14 +77,13 @@ def _sources(inputs: Sequence[Path], notes: list[str]) -> dict[str, str]:
 
 
 def _heading_level(rel: str) -> int:
-    """Page-H1 depth: one ``#`` per venue-path segment.
+    """Every page title is an H1 (R-16, superseding R-13's depth formula).
 
-    ``index.md`` → 1 (chapters become ``##``), ``user-interface/pipeline-editor.md``
-    → 2, ``user-interface/nodes/adding-nodes.md`` → 3 (chapters ``####``).
-    A section ``index.md`` is the section header, so its children never
-    render deeper than their own folder depth.
+    Chapters render at ``##`` plus their nesting depth via the renderer's
+    chapter stack — the flat scheme of the old Writerside web help. The
+    venue path no longer offsets the title level.
     """
-    return rel.count("/") + 1
+    return 1
 
 
 def write_docs(inputs, docs_dir, *, dry_run: bool = False, images_dir=None,

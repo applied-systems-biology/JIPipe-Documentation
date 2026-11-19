@@ -1,4 +1,4 @@
-### Results browser
+# Results browser
 
 <a id="Results-browser"></a>
 

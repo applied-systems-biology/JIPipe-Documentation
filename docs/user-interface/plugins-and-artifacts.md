@@ -1,4 +1,4 @@
-## Plugins and artifacts
+# Plugins and artifacts
 
 <a id="Plugins-and-artifacts"></a>
 
@@ -8,7 +8,7 @@ Artifacts are JIPipe's way to distribute third-party tools like Ilastik, Cellpos
 
 ![Overview](../assets/images/ui_plugins_overview.png){ loading=lazy }
 
-### Managing artifacts
+## Managing artifacts
 
 JIPipe auto-selects artifacts based on a variety of criteria that include your operating system, preferred acceleration methods, and supported CUDA version. The version that was found is then automatically written into *newly created* projects, so JIPipe can restore the exact (or best fitting approximation) artifacts on other computers.
 
@@ -20,7 +20,7 @@ Since JIPipe 5.0.0 the project overview will also make automated ⭐ suggestions
 
 Newer JIPipe versions also provide a panel in the status bar that allows to quickly configure artifacts or resolve issues. ![Artifacts manager](../assets/images/ui_artifacts_management_statusbar.png){ loading=lazy } Here you can also include local artifacts repositories if no or slow internet connection is available.
 
-### Offline artifacts { #offline-artifacts }
+## Offline artifacts { #offline-artifacts }
 
 JIPipe since version 5.0.0 supports artifact repositories stored on the local hard drive. This is useful for cases where no or only slow internet is available.
 
@@ -32,7 +32,7 @@ To set up a local artifact repository, first download the appropriate artifact p
 
 In JIPipe click the **Artifacts** button in the status bar and select **Add local directory ...**. In the file chooser select the *root* directory of the local repository (the one that contains the README file). JIPipe then will automatically also query the local repository.
 
-### Managing plugins
+## Managing plugins
 
 !!! note
 

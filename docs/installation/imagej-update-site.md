@@ -1,4 +1,4 @@
-## ImageJ update site
+# ImageJ update site
 
 !!! warning
 

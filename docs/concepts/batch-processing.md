@@ -1,4 +1,4 @@
-## Batch processing
+# Batch processing
 
 <a id="Batch-processing"></a>
 
@@ -17,7 +17,7 @@ These concepts ensure that existing single-data pipelines can be easily converte
 
 <video controls preload="metadata" poster="../assets/images/video_concepts_batch_processing_iteration_concept.png" src="../assets/images/video_concepts_batch_processing_iteration_concept.mp4"></video>
 
-### Iteration modes
+## Iteration modes
 
 Due to the variety in how nodes can process data (simple iteration, merging, etc.), most JIPipe nodes follow one of the basic *iteration modes*, which determine how JIPipe creates the *iteration steps* that are applied when the workflow is running.
 
@@ -35,7 +35,7 @@ The three basic ways how JIPipe iterates through data are as follows:
 
 Some functionality of JIPipe like [external parameters](../user-interface/nodes/external-parameters.md) or node-specific setups (e.g., deep learning models) introduce additional parametric iteration.
 
-### Simple iteration
+## Simple iteration
 
 This mode is a special case of **Single data per slot iteration** where a node has exactly one (non-parametric) input. As such a node receives a table of data, it is trivial to iterate through the table rows and apply the underlying workload per row.
 
@@ -43,7 +43,7 @@ An example of such a node is **Auto threshold 2D**
 
 ![Example](../assets/images/concepts_batch_processing_simple_iteration.png){ loading=lazy }
 
-### Single data per slot iteration
+## Single data per slot iteration
 
 The node requires that each iteration step has exactly one data per slot (for example, one image needs to be assigned to one set of ROIs). To ensure this, JIPipe analyzes the [text annotations](annotations.md) of the inputs and uses them to group the data together. ![Example](../assets/images/concepts_batch_processing_iteration.png){ loading=lazy } By default, JIPipe only considers text annotations that start with a "#" sign, thus making a clear distinction between "important" and "non-important" annotations. You can configure this behavior via the [input manager](../user-interface/nodes/input-manager.md) interface.
 
@@ -57,7 +57,7 @@ The node requires that each iteration step has exactly one data per slot (for ex
 
     For example, if you have data A, B, C, and D, and it is combined with data 1, 2, 3, and 4 without annotations that indicate which data belongs together, JIPipe would generate iteration steps A1, A2, A3, A4, B1, B2, B3, B4, C1, C2, C3, and C4.
 
-### Multiple data per slot iteration (merging)
+## Multiple data per slot iteration (merging)
 
 Similar to **Single data per slot iteration**, JIPipe uses text annotations to find groups within the data. But as the node can handle multiple data items per slot, JIPipe will not do any further postprocessing.
 
@@ -75,7 +75,7 @@ This type of iteration is usually encountered in nodes that merge data, for exam
 
     For example, if you have data A, B, C, and D, and it is combined with data 1, 2, 3, and 4 without annotations that indicate which data belongs together, JIPipe would generate a single iteration step ABCD1234.
 
-### Parameteric iteration
+## Parameteric iteration
 
 Features like [external parameters](../user-interface/nodes/external-parameters.md) introduce parametric input slots that are highlighted by a different color. ![Example of parametric slots](../assets/images/concepts_batch_processing_parametric_slots.png){ loading=lazy } Such slots may be *excluded* from the calculations applied by JIPipe's standard iteration step generation method and act as additional layer of iteration.
 

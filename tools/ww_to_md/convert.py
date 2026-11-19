@@ -144,23 +144,21 @@ def _indent(text: str, width: int) -> str:
 
 
 def inject_title(xhtml: str, title: str | None, source_stem: str) -> str:
-    """Ensure the document starts with ``# {title}``.
+    """Ensure the document starts with a level-1 page title.
 
-    An existing top-level H1 is kept when it already carries the title
-    and renamed otherwise; a ``<topic title="…">`` equal to *title*
-    suppresses injection (the renderer takes the title from the
-    ``page_title`` argument, never from the attribute). Unparseable
-    input (e.g. an already-Markdown page) is handled on the raw text.
+    A source-owned top-level H1 wins verbatim (R-16): its text and level
+    are kept — never replaced, never re-leveled. Only a source *without*
+    an H1 gets ``# {title}`` (the tree title) prepended. A ``<topic
+    title="…">`` equal to *title* suppresses injection (the renderer
+    takes the title from the ``page_title`` argument, never from the
+    attribute). Unparseable input (e.g. an already-Markdown page) is
+    handled on the raw text.
     """
     if not title:
         return xhtml
     stripped = xhtml.lstrip()
-    prefix = len(xhtml) - len(stripped)
-    match = _H1_LINE.match(stripped)
-    if match:
-        if match.group(1).strip() == title:
-            return xhtml
-        return xhtml[:prefix] + f"# {title}\n" + xhtml[prefix + len(match.group(0)):]
+    if _H1_LINE.match(stripped):
+        return xhtml
     root = _parse(xhtml)
     if root is not None and isinstance(root.tag, str) and root.tag == "topic" and root.get("title") == title:
         return xhtml

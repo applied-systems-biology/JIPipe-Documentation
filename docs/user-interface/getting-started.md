@@ -1,4 +1,4 @@
-## Getting started
+# Getting started
 
 ![Getting started tab](../assets/images/ui_getting_started.png){ loading=lazy } On starting JIPipe, you will be presented with a **Getting started** screen. It allows you to quickly open a recent project, begin creating a new pipeline, and access a variety of additional links and information.
 

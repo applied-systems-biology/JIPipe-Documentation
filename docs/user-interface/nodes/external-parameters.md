@@ -1,14 +1,14 @@
-### External parameters
+# External parameters
 
 <a id="External-parameters"></a>
 
 External parameters are used if you want to run a node for multiple parameter sets. For example, you want to run a **Median filter 2D** with radii 3, 5, 7, and 12 without creating four copies of the node. As the feature was designed to handle parameter *set* , you even make more advanced arrangements of multiple parameter combinations to be tested.
 
-#### Enabling external parameters
+## Enabling external parameters
 
 External parameters are deactivated by default and must be enabled by selecting **External → Enable external parameters** from within the parameter editor. ![Screenshot](../../assets/images/ui_edit_parameters_enable_external_parameters.png){ loading=lazy } You will notice that the node gains an additional slot **Parameters** that has a different coloring, indicating that the received data is used for parameter operations. ![Node with external parameters slot](../../assets/images/ui_edit_parameters_enable_external_parameters_node.png){ loading=lazy } The node now expects that you provide it with parameter sets.
 
-#### Creating parameter sets
+## Creating parameter sets
 
 JIPipe handles parameter sets just like any other data, meaning that you can create, merge, and process them using the nodes available through the [Add nodes](adding-nodes.md) panel.
 
@@ -30,7 +30,7 @@ After confirming by clicking **Select**, a new **Define multiple parameters** no
 
 ![Screenshot](../../assets/images/ui_edit_parameters_external_parameters_connected_example.png){ loading=lazy } Then the **Define multiple parameters** must be configured with the desired parameter sets by selecting the node and navigating to the **Parameters** tab and clicking the **Edit parameters** button. ![Screenshot](../../assets/images/ui_edit_parameters_external_parameters_edit_parameter_sets.png){ loading=lazy }
 
-#### Parameter set editor interface
+## Parameter set editor interface
 
 The parameter editor interface allows you to add/remove parameter sets (rows) and determine which parameters should be controlled via external parameters (columns). ![Parameter set editor](../../assets/images/ui_parameter_set_editor_annotated.png){ loading=lazy } The editor has three main interface components:
 
@@ -51,7 +51,7 @@ The parameter editor interface allows you to add/remove parameter sets (rows) an
 
 :   On selecting a cell in the parameter set table, you will be able to edit its value via an interface that appears in the **Edit value** sidebar.
 
-##### Adding and editing parameter sets
+### Adding and editing parameter sets
 
 To add more parameter sets, click the **Parameter sets (rows) → Add parameter set** button, which will add one additional row into the table. Then you will be able to one-by-one edit the values.
 
@@ -61,7 +61,7 @@ For certain parameter types, you can also generate values by selecting one cell 
 
 <video controls preload="metadata" poster="../../assets/images/video_parameter_set_editor_generate_sets.png" src="../../assets/images/video_parameter_set_editor_generate_sets.mp4"></video>
 
-##### Adding parameter overrides
+### Adding parameter overrides
 
 To include another parameter into the parameter set table, navigate to **Targeted parameters (columns) → Add from node**, select the node and parameter(s), and confirm the selection.
 
@@ -71,7 +71,7 @@ To include another parameter into the parameter set table, navigate to **Targete
 
     You can theoretically add parameters from completely unrelated nodes. JIPipe will ignore parameters that are unknown to a node. To be safe, avoid doing this, as parameters with the same ID may have different data types.
 
-#### Multiplying parameter sets
+## Multiplying parameter sets
 
 Often it is necessary to test all possible parameter combinations. And while it is possible to use the parameter set editor to manually define the parameter sets, this process can be very cumbersome with an increasing number of parameters.
 

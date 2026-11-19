@@ -1,4 +1,4 @@
-### Nodes
+# Nodes
 
 <a id="Nodes"></a>
 
@@ -34,7 +34,7 @@ JIPipe allows you to combine processing steps into a pipeline by drawing a flow 
 
         There are also some nodes that synchronize the inputs and outputs. One example is the **IO interface** node.
 
-#### Selecting and moving nodes
+## Selecting and moving nodes
 
 Nodes can be selected with a ++"🖱 left click"++ or by ++"🖱 dragging"++ a selection rectangle around them. You can also hold ++"Shift"++ and click/drag to add or remove nodes from the selection.
 
@@ -44,7 +44,7 @@ Nodes can be moved by ++"🖱 dragging"++ them by the *colored* (central) area o
 
 <video controls preload="metadata" poster="../../assets/images/video_ui_moving_nodes.png" src="../../assets/images/video_ui_moving_nodes.mp4"></video>
 
-#### Connecting and disconnecting nodes
+## Connecting and disconnecting nodes
 
 To create a workflow, you need to connect nodes via their input and output slots. JIPipe supports simple (chain) connections, the formation of branches to process data with multiple paths, and due to JIPipe's [unique way of batch processing](../../concepts/batch-processing.md) also the merging of multiple data sources. ![Example of connection types](../../assets/images/ui_node_connection_types.png){ loading=lazy } There are multiple ways to create and delete connections between nodes:
 
@@ -66,7 +66,7 @@ To create a workflow, you need to connect nodes via their input and output slots
 
     <video controls preload="metadata" poster="../../assets/images/video_ui_connect_algorithm_finder_existing.png" src="../../assets/images/video_ui_connect_algorithm_finder_existing.mp4"></video>
 
-#### Rewiring connections
+## Rewiring connections
 
 If you want to move all connections from one input/output to another input/output, you can use the **Rewire** tool that can be accessed via ![Icon](../../assets/images/editpath.png){ loading=lazy } or by pressing ++"F3"++.
 

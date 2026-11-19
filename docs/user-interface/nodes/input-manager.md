@@ -1,4 +1,4 @@
-### Input manager
+# Input manager
 
 <a id="Input-manager"></a>
 
@@ -22,7 +22,7 @@ The input manager is organized into three parts:
 
 ![Input manager overview](../../assets/images/ui_input_manager_overview.png){ loading=lazy }
 
-#### Ignoring incomplete iteration steps
+## Ignoring incomplete iteration steps
 
 By default, JIPipe expects that all iteration steps are complete, i.e. each non-optional input receives at least one data. If an incomplete iteration step is found, the pipeline will crash. There are certain scenarios where it may be useful to ignore such incomplete steps. You can enable this behaviour via the **Skip incomplete data sets** checkbox.
 
@@ -30,7 +30,7 @@ By default, JIPipe expects that all iteration steps are complete, i.e. each non-
 
     This feature may cause confusion if used unwisely. We recommend to maybe look into nodes that filter out data before processing (e.g., via annotations) or add missing data.
 
-#### Custom columns
+## Custom columns
 
 You can freely customize the columns JIPipe use for generating iteration steps. You can learn more about this in the [batch processing documentation](../../concepts/batch-processing.md).
 
@@ -43,7 +43,7 @@ value == "My custom column" // For selecting one column
 value IN ARRAY("My column 1", "#Dataset", "Other column") // Selecting multiple columns
 ```
 
-#### Limit iteration steps
+## Limit iteration steps
 
 Via the advanced settings you can limit the iteration steps after generation, for example to run a node only on the first ten items.
 
@@ -54,7 +54,7 @@ Enable the **Limit** control and enter a range of indices (starting from zero):
 - Select the first, third, and fifth step: `0;2;4`
 - Select the steps 1-5 and the 7th step: `0-4;6`
 
-#### Controlling annotation merging
+## Controlling annotation merging
 
 In the advanced settings, you can determine via **Merge same annotation values** and **Merge data annotation values** how annotation values are merged if there are value conflicts.
 
@@ -62,7 +62,7 @@ In the advanced settings, you can determine via **Merge same annotation values**
 
     You can learn about the merging behaviors in the [batch processing documentation](../../concepts/batch-processing.md).
 
-#### More advanced operations
+## More advanced operations
 
 The advanced settings panel offers additional options that should be only used in certain circumstances:
 

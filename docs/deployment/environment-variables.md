@@ -1,4 +1,4 @@
-## Environment variables
+# Environment variables
 
 <a id="Environment-variables"></a>
 

@@ -1,10 +1,10 @@
-## Visual programming
+# Visual programming
 
 <a id="Visual-programming"></a>
 
 JIPipe is a *visual programming language*, meaning that it allows you to program your advanced own image/data analysis workflows, but without involving any (or only minimal in certain cases) writing of text-based scripts. The main goal is to allow everyone to create *reproducible* workflows, even if they are not a programmer.
 
-### From ImageJ to visual flow charts
+## From ImageJ to visual flow charts
 
 JIPipe is based on the popular image analysis tool [ImageJ](https://fiji.sc/) and inherits a large variety of its functions from this software and related plugins.
 
@@ -62,7 +62,7 @@ The equivalent workflow in JIPipe would look as following:
 
 <a id="example"></a>![concepts_blobs_3_workflow.png](../assets/images/concepts_blobs_3_workflow.png){ loading=lazy } [Download JIPipe project (*.jip)](../assets/resources/blobs_3_example_pipeline.jip)
 
-### Nodes in JIPipe
+## Nodes in JIPipe
 
 The building blocks that are formed into a pipeline are called *nodes*. There are thousands of nodes available in JIPipe, each representing a different data processing step. The visual programmer (you) then combines the building blocks in a suitable order to achieve the desired results.
 
@@ -72,7 +72,7 @@ In JIPipe, inputs ➊ are always located at the *top* of a node and colored ligh
 
 ![General node structure](../assets/images/ui_node_structure.png){ loading=lazy }
 
-### Data types
+## Data types
 
 JIPipe is designed to make it as conveniently as possible to work with a variety of different data types, including images, tables, ROI, 3D objects, AI models, and more. This affects the data consumed and produced by various nodes. For example **Find particles 2D** consumes a *Mask*, but produces *ROI* and measurement *tables*.
 
@@ -80,7 +80,7 @@ JIPipe indicates the data type of each slot via a representative icon next to th
 
 ![Example of the ROI data type](../assets/images/concepts_data_types_example.png){ loading=lazy }
 
-#### Converting data types
+### Converting data types
 
 The data type system ensures that JIPipe is capable of automatically converting data to the correct format without involving any additional operation by the developer. For example, JIPipe ensures that images are converted to the correct bit depth.
 

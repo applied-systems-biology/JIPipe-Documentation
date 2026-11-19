@@ -1,4 +1,4 @@
-## Expressions
+# Expressions
 
 <a id="Expressions"></a>
 
@@ -38,15 +38,15 @@ Some expressions also indicate when or how many times they are executed:
 
     👉 JIPipe identifies anything that it does not know as variable, so typos with constants/operators/functions/literals may yield errors about missing variables.
 
-### Empty expressions
+## Empty expressions
 
 Empty expressions automatically fall back to the boolean constant `true`, which is derived from the original purpose of expression to be used for data filtering.
 
-### Testing expressions
+## Testing expressions
 
 JIPipe provides a developer tool that allows you to play around with expressions similar to a calculator. You can find it by navigating to **Tools → Development → Calculator** ![The calculator tool](../assets/images/concepts_expressions_calculator.png){ loading=lazy }
 
-### Accessing variables
+## Accessing variables
 
 Variables are usually received from outside and may include annotations, data, measurements, or other values. Most expression-based parameters provide information to the expression editor which variables are available. ![Information about variables](../assets/images/concepts_expressions_variables.png){ loading=lazy }
 
@@ -72,7 +72,7 @@ If the variable name contains special reserved characters or spaces, you will ha
 
     If you have trouble with remembering the syntax, use the **Insert variable** button above the expression field inside the editor. Type in the name and the editor will insert the correct variable query at the cursor.
 
-### Data conversion
+## Data conversion
 
 Especially when working with [text annotations](annotations.md), it is common to convert data into another format. The expression language includes a variety of conversion operations:
 
@@ -102,7 +102,7 @@ Especially when working with [text annotations](annotations.md), it is common to
     - For numbers, all values = 1 are converted to `true`, otherwise `false`
     - For strings, all values that have a case-insensitve match to `"TRUE"`, `"T"`, `"ON"`, `"YES"`, or `"Y"` are converted to `true`
 
-### Multiple statements
+## Multiple statements
 
 The JIPipe expression language supports multiple statements that are concatenated with the `;` operator. The result of the expression is always the *last* statement. This is for example useful if you require to set variables within the expression or want to temporarily overwrite the result without deleting the formula.
 
@@ -110,7 +110,7 @@ The JIPipe expression language supports multiple statements that are concatenate
 
     New lines will be ignored by the parser, so you can have multi-line expressions
 
-#### Example: setting variables
+### Example: setting variables
 
 ```JAVASCRIPT
 SET_VARIABLE("a", e^(SQRT(5)));
@@ -123,7 +123,7 @@ Will return the result of `a^2 + a^3`.
 
     Please be careful when setting variables. You might overwrite a variable that is not reset on the next iteration
 
-#### Example: temporarily deactivate filter
+### Example: temporarily deactivate filter
 
 ```JAVASCRIPT
 name CONTAINS "experiment1"; true
@@ -131,11 +131,11 @@ name CONTAINS "experiment1"; true
 
 Will always return `true`
 
-### Quantities
+## Quantities
 
 The expression language contains methods to work with quantities (values with units) and allows you to do conversions and extracting information.
 
-#### Example: Extracting the unit
+### Example: Extracting the unit
 
 ```JavaScript
 QUANTITY_GET_UNIT("1 microns")
@@ -143,7 +143,7 @@ QUANTITY_GET_UNIT("1 microns")
 
 Will return `"microns"`
 
-#### Example: Extracting the value
+### Example: Extracting the value
 
 ```JavaScript
 QUANTITY_GET_VALUE("1 microns")
@@ -151,7 +151,7 @@ QUANTITY_GET_VALUE("1 microns")
 
 Will return `1`
 
-#### Example: Unit conversion
+### Example: Unit conversion
 
 ```JavaScript
 QUANTITY_CONVERT("1 microns", "mm")
@@ -159,15 +159,15 @@ QUANTITY_CONVERT("1 microns", "mm")
 
 Will return `"0.001 mm"`
 
-#### Supported units
+### Supported units
 
 px, pixels, pixel, nm, µm, microns, micron, mm, cm, dm, m, km, inch, in, foot, ft, yard, yd, ng, µg, mg, g, kg, t, Da, oz, lb, ns, µs, ms, s, min, h, d
 
-### Lists/arrays
+## Lists/arrays
 
 Expressions come with a variety of operators to work with arrays/lists.
 
-#### Creating and combining arrays
+### Creating and combining arrays
 
 Arrays are created via the `ARRAY` function
 
@@ -184,7 +184,7 @@ ARRAY(1, 5, 8) + ARRAY(1, 2, 3)
 
 , which would result in the output `[1.0,5.0,8.0,1.0,2.0,3.0]`.
 
-#### Extracting values
+### Extracting values
 
 To extract an element from an array, use the `@`/`[]` operator or `GET_ITEM`/`GET_ITEM_OR_DEFAULT`:
 
@@ -200,7 +200,7 @@ all return 1.
 
     The bracket operator `[]` is slightly experimental and might not work fully in all cases.
 
-#### Checking for item existence
+### Checking for item existence
 
 The `IN`/`CONTAINS` operators can be used to check if an item is contained within an array.
 
@@ -209,7 +209,7 @@ The `IN`/`CONTAINS` operators can be used to check if an item is contained withi
 ARRAY(1, 5, 8) CONTAINS 5
 ```
 
-#### Example: applying a function per array element
+### Example: applying a function per array element
 
 ```JavaScript
 TRANSFORM_ARRAY(ARRAY(1, 5, 8), ${ SQRT(value) })
@@ -217,11 +217,11 @@ TRANSFORM_ARRAY(ARRAY(1, 5, 8), ${ SQRT(value) })
 
 Results in `[1.0,2.23606797749979,2.8284271247461903]`. The ${ ... } operator is syntactic sugar to avoid having to manually escape more complex functions and can in this case be replaced with `"SQRT(value)"`
 
-### Maps
+## Maps
 
 Expressions can handle map-like structures and come with functions to create maps and extract information.
 
-#### Creating maps
+### Creating maps
 
 Maps can be created using the `MAP()` function that receives a list of arrays with two items (key and value). For better readability, we recommend to use the `PAIR(key, value)` function or the `key: value` operator.
 
@@ -233,7 +233,7 @@ MAP("a": 1, "b": 2)
 
 All return a map `{"a":1.0,"b":2.0}`
 
-#### Checking for key existence
+### Checking for key existence
 
 Similar to Python, the IN operator checks the key set of the map:
 
@@ -241,7 +241,7 @@ Similar to Python, the IN operator checks the key set of the map:
 "a" IN MAP("a": 1, "b": 2)
 ```
 
-#### Extracting values
+### Extracting values
 
 To extract a value from a map, use the `@`/`[]` operator or `GET_ITEM`/`GET_ITEM_OR_DEFAULT`:
 
@@ -251,11 +251,11 @@ MAP("a": 1, "b": 2)["a"]
 GET_ITEM(MAP("a": 1, "b": 2), "a")
 ```
 
-### JSON
+## JSON
 
 Data can be converted from and to JSON.
 
-#### Parsing JSON
+### Parsing JSON
 
 Use the `PARSE_JSON` method to convert JSON data into a map/boolean/array/number:
 
@@ -263,7 +263,7 @@ Use the `PARSE_JSON` method to convert JSON data into a map/boolean/array/number
 PARSE_JSON("{\"a\":1.0,\"b\":2.0}")
 ```
 
-#### Creating JSON
+### Creating JSON
 
 Use the `TO_JSON` method to convert an object into JSON:
 
@@ -271,11 +271,11 @@ Use the `TO_JSON` method to convert an object into JSON:
 TO_JSON(MAP("a": 1, "b": 2))
 ```
 
-### Conditional value (if/else/switch)
+## Conditional value (if/else/switch)
 
 The expression language supports the simple conditional processing.
 
-#### If-else
+### If-else
 
 Use the `IF_ELSE` function to return the second or the third parameter depending on the first parameter.
 
@@ -298,7 +298,7 @@ will return "Universe works as expected".
 
     that will crash due to a missing variable "b".
 
-#### If-else (lazy)
+### If-else (lazy)
 
 If you know that one of the `IF_ELSE` branches will yield an error, you can use `IF_ELSE_EXPR` that would receive the branching code as strings.
 
@@ -309,7 +309,7 @@ IF_ELSE_EXPR(1  3, "a * 2", "b * 2")
 
 will return "10" without throwing an error.
 
-#### Switch-case
+### Switch-case
 
 A common feature of many programming languages is a function that maps values to other values. This is accessible via the `SWITCH_MAP` function.
 
@@ -338,7 +338,7 @@ returns 15.
     SWITCH_MAP(a, 1: "one", 5: "five", 7: "seven")
     ```
 
-#### Switch-case (ladder)
+### Switch-case (ladder)
 
 Chaining multiple `IF_ELSE` methods can become unreadable. This is why JIPipe provides the `SWITCH` and `CASE(condition, value)` functions. The surrounding `SWITCH` would select the first `CASE` where the condition is `true` and return its value.
 
@@ -384,7 +384,7 @@ returns "five".
 
     returns 5.0. The ${ ... } operator is syntactic sugar to avoid having to manually escape more complex functions. `${ c * 2 }` is equivalent to `"${ c * 2 }"`
 
-#### Switch-case (ladder, legacy)
+### Switch-case (ladder, legacy)
 
 There is an alternative variant to `SWITCH` and `CASE` called `SWITCH_CASE`. Instead of having two functions, there is only one `SWITCH_CASE` function where the odd-indexed parameters are mapped to the condition and even-indexed parameters to the values.
 
@@ -393,7 +393,7 @@ There is an alternative variant to `SWITCH` and `CASE` called `SWITCH_CASE`. Ins
 SWITCH_CASE(a == 1, "one", a == 5, "five", a == 7, "seven", true, "Unknown")
 ```
 
-### Reference: Constants
+## Reference: Constants
 
 The expression language defines the following constants:
 
@@ -410,7 +410,7 @@ The expression language defines the following constants:
 | `pi` | 3.141592653589793 | PI |
 | `tau` | 6.283185307179586 | 2x PI |
 
-### Reference: Operators
+## Reference: Operators
 
 The following operators are supported, ordered by their precedence (i.e. operators that are higher up are executed before the others)
 

@@ -1,4 +1,4 @@
-## Node templates
+# Node templates
 
 <a id="Node-templates"></a>
 
@@ -14,7 +14,7 @@ The node templates feature allows you to build a collection of custom nodes or p
 
 The default location of the **Templates** panel is at the bottom left of the window. ![The node templates panel](../assets/images/ui_node_templates_panel.png){ loading=lazy }
 
-### Creating templates
+## Creating templates
 
 You can create a template from any selection of nodes (single or multiple). If you have multiple nodes, the template will remember the connections between them.
 
@@ -30,18 +30,18 @@ You can create a template from any selection of nodes (single or multiple). If y
         You can open the same dialog later on and change settings.
 5. Click **OK** and the node template will be created.
 
-### Using node templates
+## Using node templates
 
 You can instantiate node templates by either dragging them into the pipeline, or by double-clicking them. Additionally, there is an **Insert** operation when right-clicking a template.
 
 <video controls preload="metadata" poster="../assets/images/video_ui_node_templates_add.png" src="../assets/images/video_ui_node_templates_add.mp4"></video>
 
-### Exporting/importing templates
+## Exporting/importing templates
 
 To export templates, select them in the list, right-click them and select the **Export** option. The saved file in text JSON format can be shared with other people.
 
 To import templates, right-click the node template panel and select **Import from file**. After confirming where the templates should be stored, they will be imported into the project/your JIPipe profile.
 
-### Copy templates between project/global storage
+## Copy templates between project/global storage
 
 If you want to copy a template into another storage, right-click the template(s) and either select **Copy to project** or **Copy to global storage**.

@@ -1,4 +1,4 @@
-## References
+# References
 
 <a id="References"></a>
 

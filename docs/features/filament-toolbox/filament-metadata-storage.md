@@ -1,4 +1,4 @@
-### Filament metadata storage
+# Filament metadata storage
 
 <a id="Filament-metadata-storage"></a>
 

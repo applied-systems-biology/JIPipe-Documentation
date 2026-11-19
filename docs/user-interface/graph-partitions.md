@@ -1,4 +1,4 @@
-## Graph partitions
+# Graph partitions
 
 <a id="Graph-partitions"></a>
 
@@ -27,7 +27,7 @@ When JIPipe runs a workflow with multiple partitions, it splits the pipeline by 
 
 In the provided example, JIPipe would first execute all nodes in "File system", then proceed to loop over "Default", and pass *all* the collected results to the visualization and statistics nodes.
 
-### Assigning partitions
+## Assigning partitions
 
 To assign nodes to a different partition, right-click a node or selection and choose an option in the **Move to partition ...** menu. ![Assigning graph partitions](../assets/images/ui_graph_partitions_assign.png){ loading=lazy }
 
@@ -35,7 +35,7 @@ To assign nodes to a different partition, right-click a node or selection and ch
 
     JIPipe provides a variety of pre-made partitions that can be assigned. You do not have to in any form adhere to those presets. Feel free to add more partition types or (not) use pre-made partitions as you see fit.
 
-### Creating loops
+## Creating loops
 
 !!! tip
 
@@ -57,7 +57,7 @@ The partition then needs to be configured to operate as a loop by right-clicking
 
     We highly recommend to enable the option **Disable iteration in 'Update cache'**, while you are still developing your pipeline. In this case, the loop will only apply if you run the whole pipeline with the **Run** option (top-right of the JIPipe window). If you use **Update cache** or related operations, no looping will be applied. This is useful, as looped partitions cannot "continue" from cached data.
 
-#### Recommended structure
+### Recommended structure
 
 Due to the data-oriented workflow of JIPipe, loops can be tricky to set up in more complex scenarios that would yield unexpected results. Additionally, as of now, there is not yet an [input manager](nodes/input-manager.md) available for debugging looped graph partitions. We *highly recommend* to structure the pipeline using **Check iteration steps** nodes that would act as *single entry point* into a looped partition.
 
@@ -65,7 +65,7 @@ For **Loop (single data per slot)** partitions, add a **Check iteration steps (o
 
 ![Example of using an interface for looped partitions](../assets/images/ui_graph_partitions_loop_interface_example.png){ loading=lazy }
 
-### Continue on failure
+## Continue on failure
 
 Partitions can be used to mark sections of the JIPipe workflow as "failable", meaning that the pipeline will continue to run even if the section or a loop iteration failed. JIPipe will generate notifications in the user interface and log and can be setup to store the inputs of the failed section for later analysis.
 

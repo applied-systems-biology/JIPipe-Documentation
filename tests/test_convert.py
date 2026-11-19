@@ -194,13 +194,23 @@ def test_every_corpus_tag_is_known():
 def test_inject_title_prefers_title_attribute_and_h1():
     assert inject_title("<topic title=\"Batch processing\"><p>x</p></topic>", "Batch processing",
                         "Batch-processing").startswith("<topic")
-    assert inject_title("# Starter\n\nWelcome", "Overview", "starter").startswith("# Overview")
+    # R-16: a source H1 wins verbatim even when the tree title differs.
+    assert inject_title("# Starter\n\nWelcome", "Overview", "starter").startswith("# Starter")
     assert inject_title("<topic><p>x</p></topic>", "Overview", "starter").startswith("# Overview")
     assert inject_title("<topic title=\"Nodes\">x</topic>", "Overview", "Starter").count("#") >= 1
 
 def test_inject_title_does_not_duplicate_existing_h1():
     out = inject_title("# Overview\n\nWelcome", "Overview", "starter")
     assert out.count("# Overview") == 1
+
+def test_inject_title_keeps_source_h1_verbatim():
+    # R-16 covering test: the old pin above could not distinguish
+    # keep-vs-replace (same title on both sides); a differing tree title
+    # must not replace the source's own H1 text or re-level it.
+    out = inject_title("# Overview\n\n<body>", "Starter", "starter")
+    assert out == "# Overview\n\n<body>"
+    h1s = [line for line in out.splitlines() if line.startswith("# ")]
+    assert h1s == ["# Overview"]
 
 def test_expand_includes_applies_var_substitutions():
     srcs = {"Python-integration.topic": '<note id="data_storage_info%id_postfix%">Read it.</note>'}

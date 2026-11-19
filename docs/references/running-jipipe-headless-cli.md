@@ -1,4 +1,4 @@
-## Running JIPipe headless CLI
+# Running JIPipe headless CLI
 
 <a id="Running-JIPipe-headless-CLI"></a>
 
@@ -59,7 +59,7 @@ The basic command to run a JIPipe pipeline with default settings is as follows:
 
 You can use additional CLI arguments to control the behavior of the pipeline execution and override various project and pipeline settings.
 
-### Disabling standard JIPipe outputs
+## Disabling standard JIPipe outputs
 
 By default, the JIPipe CLI will save all results, including intermediate outputs into the output directory in the JIPipe standard format. To control this behavior, use the `--output-results` parameter.
 
@@ -79,7 +79,7 @@ By default, the JIPipe CLI will save all results, including intermediate outputs
 
 :   Do not save any results using JIPipe's standard format.
 
-### Overriding parameters
+## Overriding parameters
 
 Any node parameter can be overridden prior to executing the pipeline using a parameter file and/or by directly providing parameters via the CLI.
 
@@ -109,7 +109,7 @@ The identifier for the parameter **Auto threshold 2D → Method** for example mi
 7db79633-5589-49cf-9adf-e70abba39076/method
 ```
 
-#### Obtaining valid parameter values
+### Obtaining valid parameter values
 
 JIPipe stores parameters in JSON format. While most parameters are stored in a straight-forward way (e.g., numbers, booleans, texts, enums, ...), there are some parameter types that require a specific format.
 
@@ -123,7 +123,7 @@ To obtain a valid value, you have two options:
 
 :   Open the parameter explorer with **Right-click node → Explore parameters** where you can play around with the values.
 
-#### Using a parameter file
+### Using a parameter file
 
 The parameter file must be in JSON format and should contain the parameter values in JSON format assigned to the project-wide parameter identifier.
 
@@ -145,7 +145,7 @@ Provide the file using the `--overwrite-parameters [file]` setting.
 
     You can have multiple instances of this parameter. The CLI parser will override settings based on the order.
 
-#### Directly setting parameters
+### Directly setting parameters
 
 You can also set parameters directly by using the `--P[parameter key] [parameter value]` setting. For example:
 
@@ -157,7 +157,7 @@ You can also set parameters directly by using the `--P[parameter key] [parameter
 
     The CLI parses all parameter overrides in order, meaning that you can combine this option with parameter files.
 
-#### Overriding project-wide parameters (JIPipe 5.0.0+)
+### Overriding project-wide parameters (JIPipe 5.0.0+)
 
 JIPipe version 5.0.0 introduced parameters that are stored within the project itself. Such parameters can be overwritten by leaving out the node UUID part of the parameter path. For example, to overwrite a project-wide parameter with key `minSize`, use the following JSON or CLI parameter:
 
@@ -171,11 +171,11 @@ JIPipe version 5.0.0 introduced parameters that are stored within the project it
 --P/minSize 100
 ```
 
-### Overriding user directories
+## Overriding user directories
 
 Similar to parameters, project user directories can also be overridden using file(s) and CLI parameters.
 
-#### Using a settings file
+### Using a settings file
 
 Provide a JSON file that assigns a new path to the user directory key. For example:
 
@@ -186,7 +186,7 @@ Provide a JSON file that assigns a new path to the user directory key. For examp
 }
 ```
 
-#### Directly overriding directories
+### Directly overriding directories
 
 Use the `--U[user directory key] [value]` setting to set a new path for a user directory using the CLI.
 
@@ -194,7 +194,7 @@ Use the `--U[user directory key] [value]` setting to set a new path for a user d
 
     Similar to parameters, the JIPipe CLI handles the user directory overrides in order, meaning that they can be freely combined.
 
-### Overriding the profile directory
+## Overriding the profile directory
 
 !!! note
 
@@ -202,7 +202,7 @@ Use the `--U[user directory key] [value]` setting to set a new path for a user d
 
 By default, JIPipe uses a profile directory based on the current home directory of the executing user. You can manually override the directory that contains the profiles using the `--profile-dir [profile directory]` option.
 
-### Setting the number of threads
+## Setting the number of threads
 
 !!! warning
 
@@ -210,7 +210,7 @@ By default, JIPipe uses a profile directory based on the current home directory 
 
 You can set the number of threads using the `--num-threads [number of threads]` parameter.
 
-### Advanced options
+## Advanced options
 
 !!! note
 

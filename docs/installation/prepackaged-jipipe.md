@@ -1,4 +1,4 @@
-## Prepackaged JIPipe
+# Prepackaged JIPipe
 
 === "Windows (Installer)"
 
