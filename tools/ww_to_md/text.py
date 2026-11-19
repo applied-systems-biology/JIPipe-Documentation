@@ -25,7 +25,11 @@ BLOCK: frozenset[str] = frozenset({
     "seealso",
 })
 
-_VAR_TOKEN = re.compile(r"%([a-z_]+)%")
+#: ``%name%`` tokens: Writerside variable references. Names may carry
+#: digits (the corpus defines ``c1``…``c5``); unknown tokens (e.g. the
+#: include-scoped ``%id_postfix%``) pass through. Uppercase tokens such
+#: as the literal Windows path ``%APPDATA%`` are content, not variables.
+_VAR_TOKEN = re.compile(r"%([a-z_][a-z0-9_]*)%")
 _WHITESPACE_RUN = re.compile(r"\s+")
 
 #: Closing Markdown marker per inline tag; anything unknown closes bare.

@@ -1,0 +1,91 @@
+"""Corpus word-preservation gate (task 5, the drop-in guarantee).
+
+Every word of every source topic must survive into its rendered Markdown
+page (tolerance: 2 free-form gaps per word). The venue layout mirrors the
+converter's: ``Site.assign()`` with Task 2's single approved rewrite of the
+start page (``starter.md`` → ``index.md``).
+"""
+
+import re
+from collections import Counter
+from pathlib import Path
+
+import lxml.etree as ET
+
+REPO = Path(__file__).resolve().parents[1]
+TOPICS = REPO / "Writerside" / "topics"
+
+WORDS = re.compile(r"[A-Za-zÄÖÜäöüß0-9][0-9A-Za-zÄÖÜäöüß\-_.]*")
+
+# ``%name%`` tokens are template placeholders (Writerside v.list); their
+# payloads in this corpus are symbols (🖱, →, ⭐ …), not words. The
+# guarantee tracks reader-visible words, so the placeholder syntax itself
+# is not a word. Same grammar as ww_to_md.text._VAR_TOKEN (digit-bearing
+# names like ``c1`` are variables); uppercase tokens such as the literal
+# Windows path ``%APPDATA%`` in Cloud-desktop.topic are content and stay
+# counted.
+_VAR_TOKEN = re.compile(r"%[a-z_][a-z0-9_]*%")
+
+# DTD entities lxml cannot resolve offline (same map as the renderer's
+# parse pre-pass); without it Cloud-desktop.topic does not even parse.
+_ENTITIES = {"&percnt;": "&#37;"}
+
+
+def expected_venue() -> dict[str, str]:
+    """The converter's venue layout: ``Site.assign()`` + start-page rewrite."""
+    from ww_to_md.site import Site
+
+    site = Site(REPO / "Writerside" / "j.tree")
+    venue = site.assign()
+    start = site.start_page
+    if start and start in venue:
+        venue[start] = "index.md"
+    return venue
+
+
+def _source_words(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    if path.suffix != ".topic":
+        # Plain-Markdown topic: no XML layer, the raw text is the content.
+        # Embedded raw XHTML tags (``<step>``, ``<img src=…>``) are markup,
+        # not words — strip them like the Markdown side does.
+        text = re.sub(r"<[^>\n]+>", " ", text)
+        text = re.sub(r"[*`+|#>{}\[\]()]", " ", text)
+        return WORDS.findall(_VAR_TOKEN.sub(" ", text))
+    for entity, reference in _ENTITIES.items():
+        text = text.replace(entity, reference)
+    el = ET.fromstring(text.encode("utf-8"), ET.XMLParser(recover=True))
+    if el is None:
+        return []
+    joined = " ".join(t.strip() for t in el.itertext() if t and t.strip())
+    return WORDS.findall(_VAR_TOKEN.sub(" ", joined))
+
+
+def _markdown_words(text: str) -> list[str]:
+    # Fenced blocks are copied verbatim and stay counted ("code blocks are
+    # copied verbatim, still counted"): they alternate prose/code segments.
+    # Raw-HTML stripping applies to prose only — Java generics inside a
+    # fence (``Map<String, X>``) are not markup.
+    segments = re.split(r"(?m)^[ \t]*```.*$", text)
+    pieces = []
+    for index, segment in enumerate(segments):
+        if index % 2 == 0:
+            segment = re.sub(r"<[^>\n]+>", " ", segment)
+        pieces.append(re.sub(r"[*`+|#>{}\[\]()]", " ", segment))
+    return WORDS.findall(" ".join(pieces))
+
+
+def test_real_corpus_loses_no_words(tmp_path):
+    from ww_to_md.cli import write_docs
+
+    out = tmp_path / "docs"
+    write_docs([TOPICS], out, copy_assets=False)
+    missing = {}
+    for topic, rel in expected_venue().items():
+        src = TOPICS / topic
+        want = Counter(_source_words(src))
+        got = Counter(_markdown_words((out / rel).read_text(encoding="utf-8")))
+        lost = {w: n for w, n in want.items() if n > got[w] + 2}  # tolerance: 2 free-form gaps per word
+        if lost:
+            missing[topic] = sorted(lost)[:10]
+    assert missing == {}, missing

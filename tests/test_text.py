@@ -12,6 +12,8 @@ def test_vars_match_spec_table():
 
 def test_subst_known_tokens_only():
     assert subst("%mouse% moving the %star% wheel", VARS) == "🖱 moving the ⭐ wheel"
+    # Digit-bearing names: the corpus defines c1…c5 (task 5 corpus fix).
+    assert subst("%c1% Recent projects list", VARS) == "➊ Recent projects list"
 
 def test_subst_leaves_unknown_tokens():
     assert subst("storage%id_postfix%", VARS) == "storage%id_postfix%"

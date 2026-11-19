@@ -87,6 +87,31 @@ def _parse(text: str) -> etree._Element | None:
         return None
 
 
+def _text_volume(root: etree._Element) -> int:
+    return sum(len(text) for text in root.itertext())
+
+
+def _parse_full(text: str) -> etree._Element | None:
+    """Parse tolerantly, preferring the parse that keeps the most text.
+
+    Loose Markdown-ish sources mix bare text with several top-level
+    elements; libxml2's recover mode then keeps only the *first* element
+    and silently discards every following sibling. Re-parsing inside a
+    synthetic ``<ww-body>`` root keeps all elements and text runs, so it
+    wins whenever the direct parse lost content. Well-formed documents
+    parse identically either way and keep their original root (equal
+    text volume → direct parse), preserving the
+    ``<section-starting-page>`` root handling.
+    """
+    direct = _parse(text)
+    wrapped = _parse(f"<ww-body>{text}</ww-body>")
+    if direct is None:
+        return wrapped
+    if wrapped is None:
+        return direct
+    return wrapped if _text_volume(wrapped) > _text_volume(direct) else direct
+
+
 def _slug(title: str) -> str:
     """MkDocs-style anchor: lowercase, alphanumerics and hyphens."""
     slug = re.sub(r"\s+", "-", title.strip().lower())
@@ -265,7 +290,7 @@ class Converter:
         elif page_title:
             parts.append(self._heading_line(subst(page_title, self.variables), heading_level))
 
-        root = _parse(xhtml)
+        root = _parse_full(xhtml)
         if root is None:
             body = xhtml.strip()
             if body:
@@ -375,6 +400,20 @@ class Converter:
             marker = f"{index}. " if ordered else "- "
             items.append(marker + self._item_content(li))
         return "\n".join(items)
+
+    def _render_ul(self, el: etree._Element) -> str:
+        """Raw-HTML unordered list (loose-Markdown sources embed XHTML)."""
+        return self._render_list(el)
+
+    def _render_ol(self, el: etree._Element) -> str:
+        """Raw-HTML ordered list (loose-Markdown sources embed XHTML)."""
+        ordered = _wrap("list", list(el))
+        ordered.set("type", "decimal")
+        return self._render_list(ordered)
+
+    def _render_li(self, el: etree._Element) -> str:
+        """A bare ``<li>`` outside a list renders as one unordered item."""
+        return self._render_list(_wrap("ul", [el]))
 
     def _item_content(self, el: etree._Element) -> str:
         """Content of a list item: first block on the marker line."""
