@@ -99,10 +99,16 @@ _PUBLIC_HOSTS = {
 
 
 def _public_url(url: str) -> str:
-    """Rewrite internal hosts in *url* to their public counterparts."""
+    """Rewrite internal hosts in *url* to their public counterparts.
+
+    A rewritten URL also loses GitLab's ``/-/`` path segment (R-19a):
+    ``…/jipipe/-/tree/master/…`` is a 404 on GitHub, whose tree/blob
+    URLs carry no such segment. Only rewritten URLs are normalized —
+    every other host keeps its path untouched.
+    """
     for internal, public in _PUBLIC_HOSTS.items():
         if internal in url:
-            return url.replace(internal, public)
+            return url.replace(internal, public).replace("/-/", "/")
     return url
 
 

@@ -53,11 +53,21 @@ def test_internal_gitlab_urls_are_rewritten():
     out = md('<a href="https://asb-git.hki-jena.de/RGerst/jipipe/-/tree/master/dist/docker?ref_type=heads">'
              'https://asb-git.hki-jena.de/RGerst/jipipe/-/tree/master/dist/docker</a>')
     assert "asb-git.hki-jena.de" not in out
-    assert "](https://github.com/applied-systems-biology/jipipe/-/tree/master/dist/docker?ref_type=heads)" in out
-    assert "[https://github.com/applied-systems-biology/jipipe/-/tree/master/dist/docker]" in out
-    out = md('<img src="https://asb-git.hki-jena.de/RGerst/jipipe/raw/master/docs/x.png" alt="x"/>')
+    assert "](https://github.com/applied-systems-biology/jipipe/tree/master/dist/docker?ref_type=heads)" in out
+    assert "[https://github.com/applied-systems-biology/jipipe/tree/master/dist/docker]" in out
+    out = md('<img src="https://asb-git.hki-jena.de/RGerst/jipipe/-/raw/master/docs/x.png" alt="x"/>')
     assert "asb-git.hki-jena.de" not in out
     assert "https://github.com/applied-systems-biology/jipipe/raw/master/docs/x.png" in out
+
+def test_gitlab_path_shape_is_normalized_only_on_rewrite():
+    # R-19a: the rewritten URL is a live GitHub link (GitLab's ``/-/``
+    # segment 404s there); a bare repository URL maps with no trailing
+    # slash, and non-internal hosts keep their ``/-/`` path untouched.
+    out = md('<a href="https://github.com/other/project/-/tree/master/x">external</a>')
+    assert "https://github.com/other/project/-/tree/master/x" in out
+    out = md('<a href="https://asb-git.hki-jena.de/RGerst/jipipe">repo</a>')
+    assert "https://github.com/applied-systems-biology/jipipe)" in out
+    assert "jipipe/)" not in out
 
 def test_table_cell_br_stays_on_one_row():
     # [M32]/[M13]: a ``<br>`` inside a ``<td>`` must not become a newline
