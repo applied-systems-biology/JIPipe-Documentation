@@ -50,8 +50,9 @@ _H1_LINE = re.compile(r"[ \t]*#[ \t]+([^\n]*)\n")
 
 #: Blocks that must never be glued onto a marker line ("1. ```java" is
 #: literal text and ":   ```java"/":   | A |" break the construct): fenced
-#: code and tables (raw-HTML fallback or GFM pipe shape).
-_MARKER_UNSAFE = re.compile(r"^\s*(```|<table)\b")
+#: code — with or without a language token, hence no word boundary after
+#: the backticks — and tables (raw-HTML fallback or GFM pipe shape).
+_MARKER_UNSAFE = re.compile(r"^\s*(```|<table)")
 
 
 def _is_marker_unsafe(block: str) -> bool:

@@ -105,6 +105,13 @@ def test_step_starting_with_a_code_block_moves_the_fence_below_the_marker():
     assert "1. ```java" not in out
     assert "1. **S**\n\n    ```java\n    int a;\n    ```" in out
 
+def test_step_starting_with_a_language_less_code_block_is_not_glued():
+    # Review round 2: a bare ``` fence (no language token) is legitimate
+    # output, so the marker-unsafe check must not require one.
+    out = md('<procedure><step title="S"><code-block>docker pull x</code-block></step></procedure>')
+    assert "1. ```" not in out
+    assert "1. **S**\n\n    ```\n    docker pull x\n    ```" in out
+
 def test_def_starting_with_a_code_block_moves_the_fence_below_the_marker():
     # Finding 2: ":   ```java" would break the definition; the marker line
     # keeps its two-space tail (a bare ":" would not parse as a definition).
