@@ -79,7 +79,8 @@ def test_real_corpus_loses_no_words(tmp_path):
     from ww_to_md.cli import write_docs
 
     out = tmp_path / "docs"
-    write_docs([TOPICS], out, copy_assets=False)
+    rc = write_docs([TOPICS], out, copy_assets=False)
+    assert rc == 0
     missing = {}
     for topic, rel in expected_venue().items():
         src = TOPICS / topic

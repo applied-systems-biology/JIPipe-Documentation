@@ -27,7 +27,7 @@ def test_chapter_heading_is_bold_and_whitespace_normalised():
 
 def test_inline_no_space_before_shortcut():
     out = md("or press\n<shortcut>F12</shortcut>\n to reset")
-    assert "or press ++F12++ to reset" in out
+    assert 'or press ++"F12"++ to reset' in out
     assert "press++" not in out
 
 def test_ui_path_is_bold_with_arrows_and_closing_period_kept():
@@ -132,7 +132,7 @@ def test_video_uses_poster_and_never_autoplay():
 
 def test_elements_that_are_not_sibling_block_text_are_inlined():
     out = md('<def title="Zooming">You can zoom by <list><li>Holding <shortcut>Ctrl</shortcut></li></list></def>')
-    assert "**" in out and "- Holding ++Ctrl++" in out
+    assert "**" in out and '- Holding ++"Ctrl"++' in out
 
 def test_seealso_becomes_related_topic_list():
     out = md('<seealso><a href="Annotations.topic">annotations</a></seealso>')

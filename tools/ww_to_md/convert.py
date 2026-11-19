@@ -54,6 +54,24 @@ _H1_LINE = re.compile(r"[ \t]*#[ \t]+([^\n]*)\n")
 #: the backticks — and tables (raw-HTML fallback or GFM pipe shape).
 _MARKER_UNSAFE = re.compile(r"^\s*(```|<table)")
 
+#: A ``<shortcut>``'s ``+`` separator: a ``+`` only separates when text
+#: (possibly after spaces) follows, so ``Ctrl + Numpad+`` keeps its
+#: key-internal trailing ``+`` inside the chip.
+_SHORTCUT_SPLIT = re.compile(r"\+\s*(?=[^\s+])")
+
+
+def _shortcut_key(token: str) -> str:
+    """One shortcut token as a quoted pymdownx-keys literal chip.
+
+    Quoting renders any text — phrases, glyphs, ``Numpad+``, authored
+    casing — as one chip, like the old web-help's ``<kbd
+    class="keystroke">``. Bare key names would lowercase the text and
+    merge adjacent words in the Markdown source, so the corpus gate
+    would lose ``Ctrl``/``Z`` from ``Ctrl + Z``.
+    """
+    escaped = token.replace("\\", "\\\\").replace('"', '\\"').replace("+", "\\+")
+    return f'"{escaped}"'
+
 
 def _is_marker_unsafe(block: str) -> bool:
     if _MARKER_UNSAFE.match(block):
@@ -354,7 +372,22 @@ class Converter:
         method = getattr(self, "_render_" + el.tag.replace("-", "_"), None)
         if method is None:
             raise UnknownTag(el.tag)
-        return method(el)
+        rendered = method(el)
+        # Headings keep their ids via ``{ #… }`` (``_render_chapter``);
+        # every other id-bearing block would lose its anchor, so an
+        # explicit raw-HTML anchor keeps in-page ``#…`` links resolvable.
+        if el.get("id") and el.tag != "chapter":
+            rendered = f"{self._anchor_prefix(el)}\n\n{rendered}"
+        return rendered
+
+    def _anchor_prefix(self, el: etree._Element) -> str:
+        """``<a id="…"></a>`` for a non-heading element that carries an id.
+
+        MkDocs registers anchors from any raw-HTML ``id`` attribute, so
+        this keeps source ids (img, tab, …) linkable.
+        """
+        element_id = el.get("id")
+        return f'<a id="{element_id}"></a>' if element_id else ""
 
     def _render_topic(self, el: etree._Element) -> str:
         return "\n\n".join(self.render_children(el))
@@ -499,6 +532,9 @@ class Converter:
         for tab in el.findall("tab"):
             title = subst(tab.get("title") or "", self.variables).strip() or self._caption_of(tab)
             inner = "\n\n".join(b for b in self.render_children(tab) if b.strip())
+            anchor = self._anchor_prefix(tab)
+            if anchor:
+                inner = f"{anchor}\n\n{inner}" if inner else anchor
             body = _indent(inner, 4) if inner else ""
             parts.append(f'=== "{title}"\n\n{body}'.rstrip())
         return "\n\n".join(parts)
@@ -781,7 +817,8 @@ class Converter:
 
     def _shortcut_text(self, el: etree._Element) -> str:
         text = subst(normalize_text("".join(el.itertext())), self.variables)
-        return re.sub(r"\s+", "+", text)
+        tokens = [token.strip() for token in _SHORTCUT_SPLIT.split(text)]
+        return "+".join(_shortcut_key(token) for token in tokens if token)
 
     def _render_abbr(self, el: etree._Element) -> str:
         term = subst(el.get("term") or el.get("title") or "", self.variables)
@@ -824,7 +861,8 @@ class Converter:
         src = el.get("src") or ""
         alt = subst(el.get("alt") or "", self.variables)
         url = self._asset_url(src, "images") + self._scheme_suffix(src)
-        return f"![{alt}]({url}){{ loading=lazy }}"
+        prefix = self._anchor_prefix(el)
+        return f'{prefix}![{alt}]({url}){{ loading=lazy }}'
 
     def _scheme_suffix(self, src: str) -> str:
         """``#only-light``/``#only-dark`` for page-local dark-variant pairs."""

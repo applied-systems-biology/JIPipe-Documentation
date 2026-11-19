@@ -173,7 +173,15 @@ def _copy_assets(default: Path, target: Path, override, notes: list[str]) -> Non
     if not source.is_dir():
         notes.append(f"assets: source directory {source} does not exist; skipped")
         return
-    shutil.copytree(source, target, dirs_exist_ok=True)
+    # Writerside organises its asset tree in subfolders (icons/, ui/, …) but
+    # references every asset by bare file name, and its own web-help build
+    # emits a flat ``images/`` directory. Flatten here so the renderer's
+    # ``assets/images/<name>`` URLs resolve (the corpus has no basename
+    # collisions across the source subfolders).
+    target.mkdir(parents=True, exist_ok=True)
+    for path in sorted(source.rglob("*")):
+        if path.is_file():
+            shutil.copy2(path, target / path.name)
 
 
 def main(argv, docs_dir, venue, variables, transforms=(), dry_run: bool = False) -> int:
