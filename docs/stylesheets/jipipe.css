@@ -23,3 +23,33 @@
 .md-typeset code {
   border-radius: 0.3rem;
 }
+
+/*
+ * Adaptive header — uses the JIPipe application's window background color so the
+ * logo (designed for the app window) has proper contrast, per scheme.
+ * Light values from JIPipeDesktopModernThemeStyle.java (window-background #EBECF0),
+ * dark values from JIPipe Dark.json (window-background #26282B).
+ * Scoped to the header/tab containers ONLY: content links and .md-button--primary
+ * keep the site primary (#65a4e3) from the [data-md-color-primary] rules above.
+ */
+[data-md-color-scheme="default"] .md-header,
+[data-md-color-scheme="default"] .md-tabs {
+  --md-primary-fg-color: #EBECF0;
+  --md-primary-fg-color--light: #F1F2F3;
+  --md-primary-fg-color--dark: #DDDEE2;
+  --md-primary-bg-color: #1c1d20;
+  --md-primary-bg-color--light: #43454a;
+}
+[data-md-color-scheme="slate"] .md-header,
+[data-md-color-scheme="slate"] .md-tabs {
+  --md-primary-fg-color: #26282B;
+  --md-primary-fg-color--light: #2d3033;
+  --md-primary-fg-color--dark: #191A1C;
+  --md-primary-bg-color: #CED0D6;
+  --md-primary-bg-color--light: #CED0D6;
+}
+/* Header/tab scroll shadow derives from --dark; keep it visible on the grey surfaces */
+[data-md-color-scheme="default"] .md-header[data-md-state="shadow"],
+[data-md-color-scheme="default"] .md-tabs[data-md-state="shadow"] {
+  box-shadow: 0 0 0.2rem rgba(0, 0, 0, 0.1), 0 0.2rem 0.4rem rgba(0, 0, 0, 0.08);
+}
