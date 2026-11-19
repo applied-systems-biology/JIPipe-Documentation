@@ -87,6 +87,37 @@ def test_img_dark_variant_pairs_get_only_light_dark():
     assert "complete_dark.png#only-dark" in out
     assert "complete.png#only-dark" not in out
 
+def test_list_item_continuation_blocks_hard_break_and_stay_indented():
+    out = md("<list><li>First line<p>Second line</p></li></list>")
+    # Finding 1: the item's first line must keep the two-space hard-break
+    # marker through normalize_markdown, with the next block indented 4.
+    item_line = [line for line in out.split("\n") if line.startswith("- First line")][0]
+    assert item_line == "- First line  "
+    assert "    Second line" in out
+    # and the break really renders (Python-Markdown has no backslash form)
+    import markdown
+    assert "<br" in markdown.Markdown(extensions=["pymdownx.keys"]).convert(out)
+
+def test_step_starting_with_a_code_block_moves_the_fence_below_the_marker():
+    # Finding 2: "1. ```java" is not a fence — the block starts on its own
+    # line, 4 spaces into the item (verified against superfences).
+    out = md('<procedure><step title="S"><code-block lang="java">int a;</code-block></step></procedure>')
+    assert "1. ```java" not in out
+    assert "1. **S**\n\n    ```java\n    int a;\n    ```" in out
+
+def test_def_starting_with_a_code_block_moves_the_fence_below_the_marker():
+    # Finding 2: ":   ```java" would break the definition; the marker line
+    # keeps its two-space tail (a bare ":" would not parse as a definition).
+    out = md('<deflist><def title="Term"><code-block lang="java">int a;</code-block></def></deflist>')
+    assert ":   ```java" not in out
+    assert ":  \n    ```java\n    int a;\n    ```" in out
+    assert out.startswith("# T\n\n`Term`\n\n:  \n    ```java")
+
+def test_step_starting_with_a_table_moves_it_below_the_marker():
+    out = md('<procedure><step title="T"><table><tr><td>A</td></tr></table></step></procedure>')
+    assert "1. |" not in out
+    assert "1. **T**\n\n    | A |\n    | --- |" in out
+
 def test_video_uses_poster_and_never_autoplay():
     out = md('<video src="v.mp4" preview-src="v.png"/>')
     assert '<video controls preload="metadata" poster="../assets/images/v.png"' in out

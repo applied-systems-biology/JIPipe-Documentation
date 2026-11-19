@@ -48,6 +48,24 @@ _LANG_TITLES = {"python": "Python", "r": "R", "java": "Java", "bash": "Bash", "s
 
 _H1_LINE = re.compile(r"[ \t]*#[ \t]+([^\n]*)\n")
 
+#: Blocks that must never be glued onto a marker line ("1. ```java" is
+#: literal text and ":   ```java"/":   | A |" break the construct): fenced
+#: code and tables (raw-HTML fallback or GFM pipe shape).
+_MARKER_UNSAFE = re.compile(r"^\s*(```|<table)\b")
+
+
+def _is_marker_unsafe(block: str) -> bool:
+    if _MARKER_UNSAFE.match(block):
+        return True
+    if block.startswith("|"):
+        return re.search(r"^\| --", block, re.M) is not None  # GFM pipe table
+    return False
+
+
+def _strip_trailing(line: str) -> str:
+    """Strip trailing whitespace, keeping the two-space hard-break marker."""
+    return re.sub(r"[ \t]+$", lambda run: "  " if run.group(0) == "  " else "", line)
+
 
 class UnknownTag(Exception):
     """Raised by the renderer for a tag without a rendering rule."""
@@ -160,7 +178,11 @@ def normalize_markdown(md: str) -> str:
 
     Trailing whitespace is stripped and runs of 3+ newlines collapse to
     a single blank line; fenced code blocks pass through untouched. A
-    single trailing newline is ensured.
+    line ending in *exactly two* spaces keeps them: that is a Markdown
+    hard break (Python-Markdown has no backslash form — a trailing
+    backslash renders literally), and list/step items rely on it to
+    keep continuation blocks inside the item. A single trailing newline
+    is ensured.
     """
     lines: list[str] = []
     in_fence = False
@@ -169,7 +191,7 @@ def normalize_markdown(md: str) -> str:
             in_fence = not in_fence
             lines.append(line.rstrip())
             continue
-        lines.append(line if in_fence else re.sub(r"[ \t]+$", "", line))
+        lines.append(line if in_fence else _strip_trailing(line))
     collapsed: list[str] = []
     blanks = 0
     in_fence = False
@@ -354,15 +376,14 @@ class Converter:
         return "\n".join(items)
 
     def _item_content(self, el: etree._Element) -> str:
-        """Content of a list item / step: first block on the marker line."""
+        """Content of a list item: first block on the marker line."""
         blocks = [b for b in self.render_children(el) if b.strip()]
         if not blocks:
             return ""
-        first = blocks[0]
-        if len(blocks) > 1 and not first.endswith("  "):
-            first += "  "  # hard break keeps continuation lines inside the item
-        rest = [_indent(b, 4) for b in blocks[1:]]
-        return "\n".join([first, *rest])
+        first, *rest = blocks
+        if rest:
+            first += "  "  # hard break; normalize_markdown keeps exactly two spaces
+        return "\n".join([first, *(_indent(b, 4) for b in rest)])
 
     def _render_deflist(self, el: etree._Element) -> str:
         return "\n\n".join(self._def_item(d) for d in el.findall("def"))
@@ -383,21 +404,52 @@ class Converter:
         return self._def_markdown(el, f"**{title}**" if title else "")
 
     def _def_markdown(self, el: etree._Element, term: str) -> str:
-        inner = "\n\n".join(b for b in self.render_children(el) if b.strip())
-        if not inner.strip():
+        blocks = [b for b in self.render_children(el) if b.strip()]
+        if not blocks:
             return term
-        indented = _indent(inner, 4)
-        first, *rest = indented.split("\n")
-        definition = "\n".join([":   " + first[4:], *rest])
+        first, *rest = blocks
+        if _is_marker_unsafe(first):
+            # A fence/table first block goes below the definition marker at
+            # the 4-space definition indent. The marker line keeps exactly
+            # two trailing spaces — normalize_markdown preserves them, and a
+            # bare ":" would no longer parse as a def_list definition.
+            body = "\n\n".join(_indent(b, 4) for b in blocks)
+            return f"{term}\n\n:  \n{body}" if term else body
+        indented = _indent("\n\n".join(blocks), 4)
+        first_line, *rest_lines = indented.split("\n")
+        definition = "\n".join([":   " + first_line[4:], *rest_lines])
         return f"{term}\n\n{definition}" if term else definition
 
     def _render_procedure(self, el: etree._Element) -> str:
         items = []
         for index, step in enumerate(el.findall("step"), 1):
             title = subst(step.get("title") or "", self.variables).strip()
-            marker = f"{index}. **{title}** " if title else f"{index}. "
-            items.append(marker + self._item_content(step))
+            head = f"{index}. **{title}**" if title else f"{index}."
+            blocks = [b for b in self.render_children(step) if b.strip()]
+            items.append(self._marker_blocks(head, blocks))
         return "\n".join(items)
+
+    def _marker_blocks(self, head: str, blocks: list[str]) -> str:
+        """A step's marker line plus its content blocks.
+
+        A fence or table as the first block must not be glued onto the
+        marker ("1. ```java" is literal text, not a fence): it moves to
+        its own line, indented 4 spaces into the item — verified against
+        pymdownx/superfences, which accepts the 4-space indent inside
+        the <li> while 3 spaces lets the fence fall out of the list.
+        Otherwise the first block sits on the marker line and further
+        blocks follow after a two-space hard break (kept alive by
+        normalize_markdown).
+        """
+        if not blocks:
+            return head
+        first, *rest = blocks
+        if _is_marker_unsafe(first):
+            return "\n\n".join([head, *(_indent(b, 4) for b in blocks)])
+        line = f"{head} {first}"
+        if rest:
+            line += "  "  # hard break; normalize_markdown keeps exactly two spaces
+        return "\n".join([line, *(_indent(b, 4) for b in rest)])
 
     def _render_step(self, el: etree._Element) -> str:
         return self._render_procedure(_wrap("procedure", [el]))
@@ -663,7 +715,10 @@ class Converter:
             if tag == "resource":
                 return self._render_resource(el)
             if tag == "br":
-                return "\\\n"
+                # Two trailing spaces = hard break; normalize_markdown keeps
+                # exactly-two-space line endings (a trailing backslash would
+                # render literally in Python-Markdown).
+                return "  \n"
             if tag not in INLINE and tag not in _INLINE_EXTRA:
                 raise UnknownTag(tag)
             inner = self._render_inline_run(self._tokens(el))
