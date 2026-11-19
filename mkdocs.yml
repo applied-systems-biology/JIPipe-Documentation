@@ -1,0 +1,128 @@
+site_name: JIPipe documentation
+site_url: https://jipipe.hki-jena.de/docs/
+use_directory_urls: true
+theme:
+  name: material
+  language: en
+  logo: assets/images/header_logo_square.svg
+  favicon: assets/images/icon64.png
+  font:
+    text: Commissioner
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.select
+    - toc.follow
+extra_css:
+  - stylesheets/jipipe.css
+extra:
+  homepage: https://jipipe.hki-jena.de/
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/applied-systems-biology/jipipe
+    - icon: fontawesome/brands/discourse
+      link: https://forum.image.sc/
+plugins:
+  - search
+  - glightbox
+  - optimize:
+      enabled: !ENV [CI, false]
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.keys
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - attr_list
+  - md_in_html
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+copyright: >
+  Zoltán Cseresnyés, Ruman Gerst, Marc Thilo Figge —
+  Applied Systems Biology, Leibniz-HKI
+nav:
+  - index.md
+  - Installation:
+      - installation/index.md
+      - installation/prepackaged-jipipe.md
+      - installation/manual-installation.md
+      - installation/imagej-update-site.md
+  - Deployment:
+      - deployment/index.md
+      - deployment/docker.md
+      - deployment/cloud-desktop.md
+      - deployment/environment-variables.md
+  - Concepts:
+      - concepts/index.md
+      - concepts/visual-programming.md
+      - concepts/annotations.md
+      - concepts/batch-processing.md
+      - concepts/expressions.md
+      - concepts/memory-management.md
+  - User interface:
+      - user-interface/index.md
+      - user-interface/getting-started.md
+      - user-interface/pipeline-editor.md
+      - user-interface/nodes/index.md
+      - user-interface/nodes/adding-nodes.md
+      - user-interface/nodes/editing-parameters.md
+      - user-interface/nodes/adaptive-parameters.md
+      - user-interface/nodes/external-parameters.md
+      - user-interface/nodes/running-nodes.md
+      - user-interface/nodes/input-manager.md
+      - user-interface/nodes/results-browser.md
+      - user-interface/node-templates.md
+      - user-interface/running-projects.md
+      - user-interface/graph-partitions.md
+      - user-interface/graph-compartments.md
+      - user-interface/project-overview.md
+      - user-interface/plugins-and-artifacts.md
+  - Features:
+      - features/index.md
+      - features/omero-integration.md
+      - features/filament-toolbox/index.md
+      - features/filament-toolbox/filament-creation.md
+      - features/filament-toolbox/filament-metadata-storage.md
+      - features/filament-toolbox/filament-processing.md
+      - features/filament-toolbox/filament-measurements.md
+      - features/group-nodes.md
+      - features/python-integration.md
+      - features/r-integration.md
+      - features/imagej-macro-support.md
+  - FAQ: faq.md
+  - Troubleshooting: troubleshooting.md
+  - References:
+      - references/index.md
+      - references/running-jipipe-headless-cli.md
+      - references/jipipe-data-table-format.md

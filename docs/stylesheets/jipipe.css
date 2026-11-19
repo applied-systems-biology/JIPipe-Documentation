@@ -1,0 +1,25 @@
+:root {
+  --jipipe-radius: 0.6rem;
+  --jipipe-border: #DDDEE2;
+  --jipipe-surface: #F1F2F3;
+}
+[data-md-color-primary="custom"] {
+  --md-primary-fg-color: #65a4e3;
+  --md-primary-fg-color--light: #8bbceb;
+  --md-primary-fg-color--dark: #4d8fd1;
+}
+[data-md-color-accent="custom"] {
+  --md-accent-fg-color: #aa87de;
+  --md-accent-fg-color--transparent: #aa87de1a;
+}
+.md-typeset .admonition,
+.md-typeset details {
+  border-radius: var(--jipipe-radius);
+}
+.md-typeset table:not([class]),
+.md-typeset .md-typeset__table {
+  border-radius: var(--jipipe-radius);
+}
+.md-typeset code {
+  border-radius: 0.3rem;
+}
