@@ -1,0 +1,4 @@
+mkdocs-material[imaging]==9.8.1
+mkdocs-glightbox==0.5.3
+pytest==9.2.0
+lxml==6.1.3
