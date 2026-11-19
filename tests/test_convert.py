@@ -3,6 +3,8 @@ from ww_to_md.convert import Converter, UnknownTag, inject_title, expand_include
 from ww_to_md.text import build_vars, INLINE, BLOCK
 from pathlib import Path
 
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "writerside"
+
 VARS = {"c1": "➊", "c2": "➋", "c3": "➌", "c4": "❹", "c5": "❺", "mouse": "🖱",
         "star": "⭐", "hint": "👉", "warn": "⚠", "key_enter": "Enter", "key_left": "←"}
 VENUE = {"Batch-processing.topic": "concepts/batch-processing.md",
@@ -249,7 +251,7 @@ def test_every_corpus_tag_is_known():
                               # Container-child and corpus-only tags the rendering table covers
                               # but the brief's `known` set omitted (see task-4-report.md).
                               "def", "li", "step", "tab", "include", "category", "resource"}
-    root = Path(__file__).resolve().parents[1] / "Writerside" / "topics"
+    root = FIXTURE / "topics"
     seen = set()
     import lxml.etree as ET
     # recover=True: Writerside topics carry DTD entities (&percnt;) and two topics have

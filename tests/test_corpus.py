@@ -13,7 +13,9 @@ from pathlib import Path
 import lxml.etree as ET
 
 REPO = Path(__file__).resolve().parents[1]
-TOPICS = REPO / "Writerside" / "topics"
+# Task 12 Step 2b: corpus fixture — survives the Writerside deletion.
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "writerside"
+TOPICS = FIXTURE / "topics"
 
 WORDS = re.compile(r"[A-Za-zÄÖÜäöüß0-9][0-9A-Za-zÄÖÜäöüß\-_.]*")
 
@@ -35,7 +37,7 @@ def expected_venue() -> dict[str, str]:
     """The converter's venue layout: ``Site.assign()`` + start-page rewrite."""
     from ww_to_md.site import Site
 
-    site = Site(REPO / "Writerside" / "j.tree")
+    site = Site(FIXTURE / "j.tree")
     venue = site.assign()
     start = site.start_page
     if start and start in venue:
@@ -126,7 +128,7 @@ def build_vars_vlist() -> dict[str, str]:
     """The instance variables (``Writerside/v.list``)."""
     from ww_to_md.text import build_vars
 
-    return build_vars(REPO / "Writerside" / "v.list")
+    return build_vars(FIXTURE / "v.list")
 
 
 def _headings_outside_fences(text: str) -> list[str]:

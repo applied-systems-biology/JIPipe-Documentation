@@ -3,6 +3,9 @@ from ww_to_md.site import Site, site_title, resolves_map
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
+# Task 12 Step 2b: the corpus lives on as a text-only fixture so the suite
+# keeps running after the Writerside toolchain is deleted.
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "writerside"
 
 def write_tree(tmp_path, body, start="starter.md"):
     p = tmp_path / "j.tree"
@@ -44,10 +47,10 @@ def test_unknown_topic_raises(tmp_path):
         site["Missing.topic"]
 
 def test_site_title_from_real_tree():
-    assert site_title(REPO / "Writerside" / "j.tree") == "JIPipe"
+    assert site_title(FIXTURE / "j.tree") == "JIPipe"
 
 def test_resolves_map_mirrors_instance_for_conforming_tree():
-    tree = REPO / "Writerside" / "j.tree"
-    resolved = resolves_map(REPO / "Writerside" / "topics")
+    tree = FIXTURE / "j.tree"
+    resolved = resolves_map(FIXTURE / "topics")
     assert resolved.get("pipeline editor") == Site(tree).assign()["Pipeline-editor.topic"]
     assert resolved.get("nodes") == Site(tree).assign()["Nodes.topic"]

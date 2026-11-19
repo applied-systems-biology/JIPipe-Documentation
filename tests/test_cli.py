@@ -11,13 +11,15 @@ from pathlib import Path
 from ww_to_md.cli import main, write_docs
 
 REPO = Path(__file__).resolve().parents[1]
+# Task 12 Step 2b: corpus fixture — survives the Writerside deletion.
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "writerside"
 
 
 def expected_venue() -> dict[str, str]:
     """Site.assign() with Task 2's single approved rewrite: start page → index.md."""
     from ww_to_md.site import Site
 
-    site = Site(REPO / "Writerside" / "j.tree")
+    site = Site(FIXTURE / "j.tree")
     venue = site.assign()
     start = site.start_page
     if start and start in venue:
@@ -42,7 +44,7 @@ def test_unknown_constructs_exit_nonzero(tmp_path, caplog):
 
 def test_every_topic_produces_its_page(tmp_path):
     docs = tmp_path / "docs"
-    write_docs([REPO / "Writerside" / "topics"], docs, copy_assets=False)
+    write_docs([FIXTURE / "topics"], docs, copy_assets=False)
     venue = expected_venue()
     assert len(venue) == 48  # R-12: 41 .topic + 7 .md (the spec §3's "41" is a known error)
     assert sorted(venue.values()) == sorted(str(p.relative_to(docs)) for p in docs.rglob("*.md"))
@@ -52,8 +54,8 @@ def test_every_topic_produces_its_page(tmp_path):
 def test_writes_are_deterministic(tmp_path):
     a = tmp_path / "a"
     b = tmp_path / "b"
-    write_docs([REPO / "Writerside" / "topics"], a, copy_assets=False)
-    write_docs([REPO / "Writerside" / "topics"], b, copy_assets=False)
+    write_docs([FIXTURE / "topics"], a, copy_assets=False)
+    write_docs([FIXTURE / "topics"], b, copy_assets=False)
     assert sorted(p.relative_to(a) for p in a.rglob("*.md")) == sorted(
         p.relative_to(b) for p in b.rglob("*.md")
     )
@@ -62,7 +64,7 @@ def test_writes_are_deterministic(tmp_path):
 
 
 def test_dry_run_writes_nothing(tmp_path):
-    write_docs([REPO / "Writerside" / "topics"], tmp_path / "docs", dry_run=True)
+    write_docs([FIXTURE / "topics"], tmp_path / "docs", dry_run=True)
     assert not (tmp_path / "docs").exists()
 
 
@@ -70,7 +72,7 @@ def test_resource_elements_link_into_assets_resources(tmp_path):
     # R-10 carry-over: the word test does not cover hrefs. Running-nodes.topic
     # carries <resource src="blobs-example-single.zip">example project</resource>.
     docs = tmp_path / "docs"
-    write_docs([REPO / "Writerside" / "topics"], docs, copy_assets=False)
+    write_docs([FIXTURE / "topics"], docs, copy_assets=False)
     text = (docs / "user-interface" / "nodes" / "running-nodes.md").read_text(encoding="utf-8")
     assert "](../../assets/resources/blobs-example-single.zip)" in text
 
@@ -86,7 +88,7 @@ def test_assets_are_copied_into_docs_assets(tmp_path):
     (resources / "doc.zip").write_bytes(b"zip")
     docs = tmp_path / "docs"
     write_docs(
-        [REPO / "Writerside" / "topics"],
+        [FIXTURE / "topics"],
         docs,
         images_dir=images,
         resources_dir=resources,
@@ -124,7 +126,7 @@ def test_authored_topic_titles_win_over_stem_derived_ones(tmp_path):
 
 def test_real_corpus_pages_carry_their_authored_titles(tmp_path):
     docs = tmp_path / "docs"
-    write_docs([REPO / "Writerside" / "topics"], docs, copy_assets=False)
+    write_docs([FIXTURE / "topics"], docs, copy_assets=False)
     assert (docs / "faq.md").read_text(encoding="utf-8").startswith("# Frequently asked questions")
     assert (docs / "features" / "filament-toolbox" / "filament-creation.md").read_text(
         encoding="utf-8"

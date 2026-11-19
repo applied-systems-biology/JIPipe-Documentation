@@ -2,6 +2,7 @@ webHelpJ2-all.zip
 pdfSourceJ.pdf
 pdfSourceJ.html
 /webHelpJ2-all/
+.idea/
 
 # superpowers execution scratch (ledger, briefs, review packages)
 .superpowers/sdd/
