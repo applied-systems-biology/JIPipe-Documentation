@@ -46,6 +46,30 @@ def test_topic_level_vars_substitute_into_ids():
     assert "{ #chapter }" in out
     assert "%id_postfix%" not in out
 
+def test_internal_gitlab_urls_are_rewritten():
+    # R-19: internal infrastructure hosts never reach the published docs;
+    # the rewrite keeps the remaining path and covers the href, the
+    # naked-URL label, and image URLs.
+    out = md('<a href="https://asb-git.hki-jena.de/RGerst/jipipe/-/tree/master/dist/docker?ref_type=heads">'
+             'https://asb-git.hki-jena.de/RGerst/jipipe/-/tree/master/dist/docker</a>')
+    assert "asb-git.hki-jena.de" not in out
+    assert "](https://github.com/applied-systems-biology/jipipe/-/tree/master/dist/docker?ref_type=heads)" in out
+    assert "[https://github.com/applied-systems-biology/jipipe/-/tree/master/dist/docker]" in out
+    out = md('<img src="https://asb-git.hki-jena.de/RGerst/jipipe/raw/master/docs/x.png" alt="x"/>')
+    assert "asb-git.hki-jena.de" not in out
+    assert "https://github.com/applied-systems-biology/jipipe/raw/master/docs/x.png" in out
+
+def test_table_cell_br_stays_on_one_row():
+    # [M32]/[M13]: a ``<br>`` inside a ``<td>`` must not become a newline
+    # (it split the row and shifted the columns); GFM cells accept raw
+    # ``<br>`` HTML.
+    out = md('<table style="header-row"><tr><td>A</td><td>B</td></tr>'
+             '<tr><td>9</td><td><code>x @ y</code><br/><code>x AT y</code></td></tr></table>')
+    rows = [line for line in out.splitlines() if line.startswith("| 9 ")]
+    assert len(rows) == 1
+    assert "\n" not in rows[0]
+    assert "<br>" in rows[0] and "x @ y" in rows[0] and "x AT y" in rows[0]
+
 def test_ui_path_is_bold_with_arrows_and_closing_period_kept():
     out = md("<ui-path>Help | Data type documentation</ui-path>.")
     assert "**Help → Data type documentation**." in out

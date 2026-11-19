@@ -2,7 +2,6 @@ from pathlib import Path
 from ww_to_md.site import Site, site_title, resolves_map
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
 # Task 12 Step 2b: the corpus lives on as a text-only fixture so the suite
 # keeps running after the Writerside toolchain is deleted.
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "writerside"

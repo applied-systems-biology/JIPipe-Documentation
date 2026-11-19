@@ -90,6 +90,22 @@ def _shortcut_key(token: str) -> str:
     return f'"{escaped}"'
 
 
+#: Internal infrastructure hosts never reach the published docs (R-19):
+#: link/image URLs are rewritten to their public counterparts, keeping
+#: the remaining path.
+_PUBLIC_HOSTS = {
+    "asb-git.hki-jena.de/RGerst/jipipe": "github.com/applied-systems-biology/jipipe",
+}
+
+
+def _public_url(url: str) -> str:
+    """Rewrite internal hosts in *url* to their public counterparts."""
+    for internal, public in _PUBLIC_HOSTS.items():
+        if internal in url:
+            return url.replace(internal, public)
+    return url
+
+
 def _is_marker_unsafe(block: str) -> bool:
     if _MARKER_UNSAFE.match(block):
         return True
@@ -696,7 +712,13 @@ class Converter:
         return "\n".join(lines)
 
     def _cell(self, td: etree._Element) -> str:
-        return self.render_inline_as_block(td).replace("|", "\\|").strip()
+        text = self.render_inline_as_block(td).replace("|", "\\|")
+        # A ``<br>`` inside a GFM cell must not become a newline — it
+        # would split the row and shift the columns. Emit raw ``<br>``
+        # HTML (valid inside cells) and flatten any other newline that
+        # would break the single-line row shape.
+        text = text.replace("  \n", "<br>").replace("\n", " ")
+        return text.strip()
 
     def _render_hr(self, el: etree._Element) -> str:
         return "---"
@@ -938,6 +960,10 @@ class Converter:
         label = self._inline_label(el)
         if not href:
             return label
+        if label.startswith(("http://", "https://")):
+            # Naked-URL link: the visible label *is* the URL, so the
+            # internal-host rewrite (R-19) must cover it too.
+            label = _public_url(label)
         title_attr = el.get("title")
         suffix = f' "{title_attr}"' if title_attr else ""
         return f"[{label}]({self._resolve_href(el)}{suffix})"
@@ -945,7 +971,7 @@ class Converter:
     def _resolve_href(self, el_or_href) -> str:
         href = el_or_href if isinstance(el_or_href, str) else (el_or_href.get("href") or "")
         if href.startswith(("http://", "https://", "mailto:", "#")):
-            return href
+            return _public_url(href)
         if href.endswith((".topic", ".md")):
             target = self.venue.get(href)
             if target is None:
@@ -956,7 +982,7 @@ class Converter:
 
     def _asset_url(self, src: str, folder: str) -> str:
         if src.startswith(("http://", "https://")):
-            return src
+            return _public_url(src)
         name = os.path.basename(src.replace("\\", "/"))
         target = f"assets/{folder}/{name}"
         rel = os.path.relpath(target, self.current_page_dir or ".") if self.current_page_dir else target

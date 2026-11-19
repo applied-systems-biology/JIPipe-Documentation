@@ -1,9 +1,11 @@
-"""Command-line conversion of the Writerside corpus into ``docs/``.
+"""Command-line conversion of a Writerside corpus into ``docs/``.
 
 ``write_docs`` converts every ``.topic``/``.md`` source of a Writerside
 instance into its ``j.tree``-derived venue path; ``main`` is the per-file
-entry point pinned by the Task 2 test; ``main_cli`` wires the real repo
-paths for ``tools/convert_writerside.py``.
+entry point pinned by the Task 2 test; ``main_cli`` is the one-shot
+provenance entry behind ``tools/convert_writerside.py`` (its original
+``Writerside/`` input tree was removed in this MR — the text-only fixture
+under ``tests/fixtures/writerside/`` is the live source for tests).
 
 The start page becomes ``docs/index.md`` (Task 2's nav applies the same
 single rewrite to the venue map).
@@ -107,7 +109,7 @@ def _heading_level(rel: str) -> int:
 
 def write_docs(inputs, docs_dir, *, dry_run: bool = False, images_dir=None,
                resources_dir=None, copy_assets: bool = True) -> int:
-    """Convert every source topic into ``docs_dir``; returns the page count.
+    """Convert every source topic into ``docs_dir``.
 
     ``inputs`` lists Writerside ``topics/`` directories; the instance's
     ``j.tree`` and ``v.list`` sit in their parent directory. ``dry_run``
@@ -232,7 +234,12 @@ def main(argv, docs_dir, venue, variables, transforms=(), dry_run: bool = False)
 
 
 def main_cli() -> int:
-    """Real-repo entry point: ``Writerside/`` → ``docs/``."""
+    """One-shot provenance entry: the original ``Writerside/`` tree → ``docs/``.
+
+    The input tree was removed in this MR; running this against the real
+    repo paths now fails. It is kept to document how ``docs/`` was
+    produced; the test suite converts ``tests/fixtures/writerside/`` instead.
+    """
     repo = Path(__file__).resolve().parents[2]
     writerside = repo / "Writerside"
     return write_docs(

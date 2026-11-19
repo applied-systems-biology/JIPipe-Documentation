@@ -34,7 +34,13 @@ Then open <http://127.0.0.1:8000>. The preview rebuilds on every save.
 
 `--strict` turns every build warning into an error, so a build only succeeds when
 there are no broken internal links, no missing images or resources, and no invalid
-`nav:` entries. CI and local builds must both pass in strict mode.
+`nav:` entries. Strict mode is enforced for local builds, and it will be enforced
+in CI once the hosting pipeline lands (phase 2).
+
+The `optimize` plugin (image compression) is gated on the environment: it is
+enabled when `CI=true`, and local builds skip it. Note that a set-but-empty
+`CI=""` counts as *unset* for the `!ENV` gate — use `CI=true` or leave the
+variable unset entirely.
 
 ## Where content lives
 
@@ -66,7 +72,7 @@ images, and always provide a poster image:
 
 ```html
 <video controls preload="metadata" poster="../assets/images/my-video-poster.png">
-  <source src="../assets/videos/my-video.webm" type="video/webm">
+  <source src="../assets/images/my-video.webm" type="video/webm">
 </video>
 ```
 

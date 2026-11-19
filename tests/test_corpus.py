@@ -12,7 +12,6 @@ from pathlib import Path
 
 import lxml.etree as ET
 
-REPO = Path(__file__).resolve().parents[1]
 # Task 12 Step 2b: corpus fixture — survives the Writerside deletion.
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "writerside"
 TOPICS = FIXTURE / "topics"
@@ -134,15 +133,20 @@ def build_vars_vlist() -> dict[str, str]:
 def _headings_outside_fences(text: str) -> list[str]:
     """Heading lines (``^#… ``) of *text*, skipping fenced blocks — bash/
     java comments inside fences are not headings."""
-    headings: list[str] = []
+    return [line for line in _lines_outside_fences(text) if re.match(r"#{1,6} ", line)]
+
+
+def _lines_outside_fences(text: str) -> list[str]:
+    """*text*'s lines with fenced code blocks skipped."""
+    lines: list[str] = []
     in_fence = False
     for line in text.splitlines():
         if line.lstrip().startswith("```"):
             in_fence = not in_fence
             continue
-        if not in_fence and re.match(r"#{1,6} ", line):
-            headings.append(line)
-    return headings
+        if not in_fence:
+            lines.append(line)
+    return lines
 
 
 def test_real_corpus_titles_are_h1_and_unique(tmp_path):
@@ -180,3 +184,40 @@ def test_real_corpus_deep_page_chapters_are_h2(tmp_path):
     assert headings[0] == "# Adding nodes"
     assert "## Add nodes panel" in headings
     assert "## Find matching node dialog" in headings
+
+
+def test_real_corpus_has_no_internal_gitlab_urls(tmp_path):
+    """R-19 post-condition: the internal GitLab host never reaches the
+    published docs (link hrefs, naked-URL labels, image URLs)."""
+    from ww_to_md.cli import write_docs
+
+    out = tmp_path / "docs"
+    assert write_docs([TOPICS], out, copy_assets=False) == 0
+    hits = [page.relative_to(out).as_posix() for page in sorted(out.rglob("*.md"))
+            if "asb-git.hki-jena.de" in page.read_text(encoding="utf-8")]
+    assert hits == [], hits
+
+
+def test_real_corpus_table_rows_are_intact(tmp_path):
+    """[M32]/[M13] post-condition: every GFM table row is one line — a
+    ``|``-starting line always ends with ``|`` (a ``<br>`` inside a cell
+    must not split the row) — and the expressions operators row that
+    regressed keeps all five columns on one line."""
+    from ww_to_md.cli import write_docs
+
+    out = tmp_path / "docs"
+    assert write_docs([TOPICS], out, copy_assets=False) == 0
+    broken: dict[str, list[int]] = {}
+    for page in sorted(out.rglob("*.md")):
+        numbers = [n for n, line in enumerate(_lines_outside_fences(page.read_text(encoding="utf-8")), 1)
+                   if line.startswith("|") and not line.endswith("|")]
+        if numbers:
+            broken[page.relative_to(out).as_posix()] = numbers
+    assert broken == {}, broken
+
+    operators = [line for line in _lines_outside_fences(
+        (out / "concepts" / "expressions.md").read_text(encoding="utf-8"))
+        if line.startswith("| 9 ")]
+    assert len(operators) == 1
+    assert "x @ y" in operators[0] and "x AT y" in operators[0]
+    assert operators[0].endswith("|")

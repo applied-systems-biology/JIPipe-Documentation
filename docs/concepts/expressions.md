@@ -427,8 +427,7 @@ The following operators are supported, ordered by their precedence (i.e. operato
 | 12 | `-x` | Numbers | Negate number | `-10` |
 | 10 | `$x` | Strings | Resolves a variable | `$"my variable"` |
 | 10 | `x^y` | Numbers | Divides two numbers | `5 / 10` |
-| 9 | `x @ y`
- `x AT y` | Lists/Maps/Strings (left), Numbers/Strings (right) | Accesses an element from a list (by index), gets an element from a map, or gets the character at a specific position | `ARRAY(1, 2, 3) @ 0` |
+| 9 | `x @ y` <br> `x AT y` | Lists/Maps/Strings (left), Numbers/Strings (right) | Accesses an element from a list (by index), gets an element from a map, or gets the character at a specific position | `ARRAY(1, 2, 3) @ 0` |
 | 7 | `x EXISTS` | Strings | Returns true if a variable with the given value exists, otherwise false | `"my variable" EXISTS` |
 | 7 | `x * y` | Numbers | Multiplies two numbers | `5 * 10` |
 | 7 | `x / y` | Numbers | Divides two numbers | `5 / 10` |

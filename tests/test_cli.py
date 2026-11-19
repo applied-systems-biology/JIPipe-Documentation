@@ -10,7 +10,6 @@ from pathlib import Path
 
 from ww_to_md.cli import main, write_docs
 
-REPO = Path(__file__).resolve().parents[1]
 # Task 12 Step 2b: corpus fixture — survives the Writerside deletion.
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "writerside"
 

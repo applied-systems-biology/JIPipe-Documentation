@@ -1,7 +1,5 @@
 :root {
   --jipipe-radius: 0.6rem;
-  --jipipe-border: #DDDEE2;
-  --jipipe-surface: #F1F2F3;
 }
 [data-md-color-primary="custom"] {
   --md-primary-fg-color: #65a4e3;

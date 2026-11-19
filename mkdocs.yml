@@ -1,5 +1,6 @@
 site_name: JIPipe documentation
 site_url: https://jipipe.hki-jena.de/docs/
+repo_url: https://github.com/applied-systems-biology/jipipe
 use_directory_urls: true
 theme:
   name: material
