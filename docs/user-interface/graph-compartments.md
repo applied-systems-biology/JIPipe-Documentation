@@ -14,7 +14,11 @@ Graph compartments are JIPipe's main mode of visually separating the workflow in
 
 ## Creating compartments
 
-JIPipe always organizes pipelines into compartments. Just by default, there is only one ("Analysis") present that is opened immediately upon creating a new project. To create a new compartment, open the **Compartments** tab by either navigating to the tab (if present) or by clicking the **Compartments** button at the top-right of the window. ![Accessing the compartments editor](../assets/images/ui_compartments_editor_access.png){ loading=lazy } In the compartments editor, you can either drag the **Graph compartment** node into the pipeline or double-click the item, similar to how the [Add nodes](nodes/adding-nodes.md) panel behaves for workflow graphs.
+JIPipe always organizes pipelines into compartments. Just by default, there is only one ("Analysis") present that is opened immediately upon creating a new project. To create a new compartment, open the **Compartments** tab by either navigating to the tab (if present) or by clicking the **Compartments** button at the top-right of the window.
+
+![Accessing the compartments editor](../assets/images/ui_compartments_editor_access.png){ loading=lazy }
+
+In the compartments editor, you can either drag the **Graph compartment** node into the pipeline or double-click the item, similar to how the [Add nodes](nodes/adding-nodes.md) panel behaves for workflow graphs.
 
 <video controls preload="metadata" poster="../assets/images/video_ui_compartments_add.png" src="../assets/images/video_ui_compartments_add.mp4"></video>
 
@@ -30,7 +34,19 @@ By default, no data is passed between compartments. The data transfer is establi
 
 Outputs are created similar to workflow-nodes by clicking the ![add](../assets/images/add.png){ loading=lazy } at the bottom of the compartment node.
 
-![Adding compartment output](../assets/images/ui_compartments_add_output.png){ loading=lazy } The resulting output then can be connected to the input. ![Connected compartment](../assets/images/ui_compartments_connected_output.png){ loading=lazy } To determine which data should be passed to the other compartment, connect data to the newly created **Output** node that appeared in the source compartment. ![Connected inside the compartment](../assets/images/ui_compartments_connected_output_2.png){ loading=lazy } The output node is an **IO interface** node that passes data from the source to the target compartment. Here you then can connect it to the workflow. ![Connection in the target compartment](../assets/images/ui_compartments_connected_output_3.png){ loading=lazy }
+![Adding compartment output](../assets/images/ui_compartments_add_output.png){ loading=lazy }
+
+The resulting output then can be connected to the input.
+
+![Connected compartment](../assets/images/ui_compartments_connected_output.png){ loading=lazy }
+
+To determine which data should be passed to the other compartment, connect data to the newly created **Output** node that appeared in the source compartment.
+
+![Connected inside the compartment](../assets/images/ui_compartments_connected_output_2.png){ loading=lazy }
+
+The output node is an **IO interface** node that passes data from the source to the target compartment. Here you then can connect it to the workflow.
+
+![Connection in the target compartment](../assets/images/ui_compartments_connected_output_3.png){ loading=lazy }
 
 ## Executing compartments
 
@@ -50,6 +66,8 @@ To ensure that users of your workflow are not required to navigate through your 
 
 To do this, select the compartment and navigate to **Parameters → Edit parameter references**.
 
-![Parameter references button](../assets/images/ui_compartments_parameter_references.png){ loading=lazy } In the dialog you will first need to create a new group by clicking **Add → Add empty group**. You can set the group name and description and then will be able to add parameters into the group via **Add parameter reference ...**. Select the parameter of interest and confirm the selection. The parameter is now also available from within the compartment.
+![Parameter references button](../assets/images/ui_compartments_parameter_references.png){ loading=lazy }
+
+In the dialog you will first need to create a new group by clicking **Add → Add empty group**. You can set the group name and description and then will be able to add parameters into the group via **Add parameter reference ...**. Select the parameter of interest and confirm the selection. The parameter is now also available from within the compartment.
 
 <video controls preload="metadata" poster="../assets/images/video_ui_compartments_parameter_references.png" src="../assets/images/video_ui_compartments_parameter_references.mp4"></video>

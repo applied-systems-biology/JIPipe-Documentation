@@ -38,15 +38,29 @@ Please note that, while passwords are not stored in clear-text, they are only ma
 
 ## Obtaining OMERO references by ID
 
-If you already have OMERO data objects (projects, datasets, images, screens, etc.), they need to be first transformed into JIPipe data items that can be further processed. JIPipe provides for each OMERO object type a data source node where you can directly input the ID of the object. ![OMERO data sources](../assets/images/omero_data_sources.png){ loading=lazy } On executing such nodes, JIPipe will contact the OMERO server to obtain some necessary information. Please ensure that you have set up your OMERO credentials.
+If you already have OMERO data objects (projects, datasets, images, screens, etc.), they need to be first transformed into JIPipe data items that can be further processed. JIPipe provides for each OMERO object type a data source node where you can directly input the ID of the object.
+
+![OMERO data sources](../assets/images/omero_data_sources.png){ loading=lazy }
+
+On executing such nodes, JIPipe will contact the OMERO server to obtain some necessary information. Please ensure that you have set up your OMERO credentials.
 
 ## Navigating through OMERO
 
-JIPipe provides a variety of nodes to list child data items that are related to OMERO references. For example, you can list the images within a dataset or the plates within a screen. The nodes also provide a powerful expression-based filtering system that allow you to select specific child items based on metadata. ![OMERO navigation nodes](../assets/images/omero_list_hierarchy.png){ loading=lazy } Due to the way how JIPipe structures OMERO references, you do not have to iterate through the full hierarchy of the OMERO structures. For example, you can start with a **Define dataset IDs** and lists its contained images using **List OMERO images in dataset**.
+JIPipe provides a variety of nodes to list child data items that are related to OMERO references. For example, you can list the images within a dataset or the plates within a screen. The nodes also provide a powerful expression-based filtering system that allow you to select specific child items based on metadata.
+
+![OMERO navigation nodes](../assets/images/omero_list_hierarchy.png){ loading=lazy }
+
+Due to the way how JIPipe structures OMERO references, you do not have to iterate through the full hierarchy of the OMERO structures. For example, you can start with a **Define dataset IDs** and lists its contained images using **List OMERO images in dataset**.
 
 ## Downloading and uploading
 
-If you obtained **OMERO Image reference** data, you can download it into an **OME image** using **Download image from OMERO**. Any associated tables can be downloaded using **Download table from OMERO**. Both nodes will automatically extract OMERO Key-Value pairs and tags into JIPipe annotations for further processing. ![OMERO downloader nodes](../assets/images/omero_download.png){ loading=lazy } To upload to OMERO, use the **Upload image to OMERO dataset** node. Afterward, you can attach tables to the OMERO image using **Attach table to OMERO image**. ![OMERO uploader nodes](../assets/images/omero_upload.png){ loading=lazy }
+If you obtained **OMERO Image reference** data, you can download it into an **OME image** using **Download image from OMERO**. Any associated tables can be downloaded using **Download table from OMERO**. Both nodes will automatically extract OMERO Key-Value pairs and tags into JIPipe annotations for further processing.
+
+![OMERO downloader nodes](../assets/images/omero_download.png){ loading=lazy }
+
+To upload to OMERO, use the **Upload image to OMERO dataset** node. Afterward, you can attach tables to the OMERO image using **Attach table to OMERO image**.
+
+![OMERO uploader nodes](../assets/images/omero_upload.png){ loading=lazy }
 
 !!! note
 

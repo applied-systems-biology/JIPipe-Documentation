@@ -93,6 +93,47 @@ def test_img_and_thumbnail():
     assert '![Basic node](../assets/images/ui_node_structure.png){ loading=lazy }' in out
     assert '![S](../assets/images/shot.png){ loading=lazy }' in out
 
+def test_img_outside_p_is_its_own_block():
+    # Task-11 batch 2: the old web-help renders an image standing alone
+    # on its source line as a <figure> block — it must not be glued into
+    # the following paragraph.
+    out = md('<img src="concept.png" alt="Concept"/>\nIn the example above:')
+    assert out == ("# T\n\n![Concept](../assets/images/concept.png){ loading=lazy }\n\n"
+                   "In the example above:\n")
+
+def test_img_mid_line_stays_inline():
+    # An image embedded in a continuing text line (the small data-type
+    # icons) stays inline inside the surrounding paragraph.
+    out = md('All vertices are part of a <img src="icon.png" alt="Icon"/> '
+             '<strong>Filaments</strong> graph object.')
+    assert ("All vertices are part of a ![Icon](../assets/images/icon.png)"
+            "{ loading=lazy } **Filaments** graph object.") in out
+
+def test_img_after_line_break_is_its_own_block():
+    # Same container, but the image follows a line break: the old help
+    # gives it a figure block of its own.
+    out = md('<chapter title="C">Check this:\n    <img src="shot.png" alt="S"/>\n    Next.</chapter>')
+    assert "Check this:\n\n![S](../assets/images/shot.png){ loading=lazy }\n\nNext." in out
+
+def test_img_with_same_line_text_after_stays_inline():
+    # Toolbar-reference shape: the icon starts the line but the shortcut
+    # text continues on that line — the old help flows them together.
+    out = md('<def title="Default tool">\n    <img src="selection.png" alt="Icon"/> or '
+             '<shortcut>Esc</shortcut>\n</def>')
+    assert (':   ![Icon](../assets/images/selection.png){ loading=lazy } or ++"Esc"++') in out
+
+def test_img_before_adjacent_inline_element_stays_inline():
+    # No text between img and the next inline tag: they share the line,
+    # and the renderer does not invent whitespace between them.
+    out = md('<chapter title="C"><img src="i.png" alt="I"/><control>X</control></chapter>')
+    assert "![I](../assets/images/i.png){ loading=lazy }**X**" in out
+
+def test_img_inside_p_stays_inline():
+    # The p-internal image (e.g. the inline help-button icon) keeps its
+    # place within the sentence.
+    out = md('<p>Click the <img src="help.png" alt="Help"/> button.</p>')
+    assert out == "# T\n\nClick the ![Help](../assets/images/help.png){ loading=lazy } button.\n"
+
 def test_img_dark_variant_pairs_get_only_light_dark():
     # R-10(c): a light/dark pair renders each file with its own scheme
     # suffix; the dark file's URL must never be swapped onto the light name.

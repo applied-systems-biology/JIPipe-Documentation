@@ -10,15 +10,27 @@ JIPipe organizes data in tables that have a specific format:
 
 ## Text annotations
 
-Text annotations can be created by a variety of nodes that are present in the **Annotations** category. A commonly used operator is the **Add path to annotations** node that annotates the file name or other path information to an existing path data. ![Add path to annotations example](../assets/images/concepts_annotations_add_path_to_annotations.png){ loading=lazy } In the node parameters you can freely name the text annotation.
+Text annotations can be created by a variety of nodes that are present in the **Annotations** category. A commonly used operator is the **Add path to annotations** node that annotates the file name or other path information to an existing path data.
+
+![Add path to annotations example](../assets/images/concepts_annotations_add_path_to_annotations.png){ loading=lazy }
+
+In the node parameters you can freely name the text annotation.
 
 ## Data annotations
 
-Data can be annotated to other data via the **Annotate with data** node. The data annotation will then appear in a dedicated column. ![Data annotations example](../assets/images/concepts_annotations_data_annotations.png){ loading=lazy } In the node parameters you can freely name the data annotation.
+Data can be annotated to other data via the **Annotate with data** node. The data annotation will then appear in a dedicated column.
+
+![Data annotations example](../assets/images/concepts_annotations_data_annotations.png){ loading=lazy }
+
+In the node parameters you can freely name the data annotation.
 
 ## Annotation propagation
 
-A core concept of JIPipe is that annotations *propagate* through the pipeline unless they are manually removed. ![Annotation propagation](../assets/images/concepts_annotations_propagation.png){ loading=lazy } An important aspect of annotation propagation is the behavior if multiple annotations with the same column name, but different values are *merged*.
+A core concept of JIPipe is that annotations *propagate* through the pipeline unless they are manually removed.
+
+![Annotation propagation](../assets/images/concepts_annotations_propagation.png){ loading=lazy }
+
+An important aspect of annotation propagation is the behavior if multiple annotations with the same column name, but different values are *merged*.
 
 !!! tip
 

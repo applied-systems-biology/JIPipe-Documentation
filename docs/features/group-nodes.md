@@ -8,11 +8,21 @@ Group nodes are a way to convert a set of nodes into a single node, thus making 
 
 ## Creating a group
 
-You can create groups manually by adding the **Group** node into the pipeline: ![A new group node](../assets/images/features_group_empty.png){ loading=lazy } Alternatively, you can also select a set of nodes and group them via a context menu action.
+You can create groups manually by adding the **Group** node into the pipeline:
+
+![A new group node](../assets/images/features_group_empty.png){ loading=lazy }
+
+Alternatively, you can also select a set of nodes and group them via a context menu action.
 
 To edit the contents of a group, **🖱 double-click** the node or open the [node parameters](../user-interface/nodes/editing-parameters.md) and click the **Edit graph** button.
 
-This will open a dedicated pipeline editor that by default has only two nodes **Group input** and **Group output**. ![IO nodes](../assets/images/features_group_io.png){ loading=lazy } Use the **+** buttons to add the desired inputs and outputs to the interface nodes. The changes will be reflected in the group node: ![Configured slots](../assets/images/features_group_slots.png){ loading=lazy }
+This will open a dedicated pipeline editor that by default has only two nodes **Group input** and **Group output**.
+
+![IO nodes](../assets/images/features_group_io.png){ loading=lazy }
+
+Use the **+** buttons to add the desired inputs and outputs to the interface nodes. The changes will be reflected in the group node:
+
+![Configured slots](../assets/images/features_group_slots.png){ loading=lazy }
 
 ## Creating a loop
 

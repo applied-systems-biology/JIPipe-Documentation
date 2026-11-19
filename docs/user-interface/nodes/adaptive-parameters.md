@@ -6,7 +6,11 @@ Adaptive parameters allow to dynamically calculate the parameter values using an
 
 To make a parameter adaptive, click the ![Button](../../assets/images/caret-down.png){ loading=lazy } button next to the parameter and select **Make parameter adaptive** .
 
-![Screenshot](../../assets/images/ui_edit_parameters_make_adaptive_parameter.png){ loading=lazy } The parameter editor will be changed to an [expression](../../concepts/expressions.md) editor: ![Screenshot](../../assets/images/ui_edit_parameters_adaptive_parameter.png){ loading=lazy }
+![Screenshot](../../assets/images/ui_edit_parameters_make_adaptive_parameter.png){ loading=lazy }
+
+The parameter editor will be changed to an [expression](../../concepts/expressions.md) editor:
+
+![Screenshot](../../assets/images/ui_edit_parameters_adaptive_parameter.png){ loading=lazy }
 
 !!! warning
 
@@ -18,7 +22,9 @@ To make a parameter adaptive, click the ![Button](../../assets/images/caret-down
 
 ## Removing adaptive parameters
 
-To make a parameter static again, click the ![Button](../../assets/images/caret-down.png){ loading=lazy } button next to the parameter and select **Make parameter static** . ![Screenshot](../../assets/images/ui_edit_parameters_make_adaptive_static.png){ loading=lazy }
+To make a parameter static again, click the ![Button](../../assets/images/caret-down.png){ loading=lazy } button next to the parameter and select **Make parameter static** .
+
+![Screenshot](../../assets/images/ui_edit_parameters_make_adaptive_static.png){ loading=lazy }
 
 !!! note
 
@@ -48,11 +54,21 @@ The JIPipe parameter system supports a wide variety of different parameter types
 
 To learn about the required JSON syntax for a parameter, we recommend to use the **Parameter explorer** window that can be opened by right-clicking the node and selecting **Explore parameters** . Here you can select the parameter of interest and use the **Value tester** to find out which JSON code corresponds to which value.
 
-![Parameter explorer](../../assets/images/ui_parameter_explorer_example.png){ loading=lazy } Based on the knowledge gained from the parameter explorer, adapt the adaptive parameter expression to generate anb appropriate JSON string.
+![Parameter explorer](../../assets/images/ui_parameter_explorer_example.png){ loading=lazy }
+
+Based on the knowledge gained from the parameter explorer, adapt the adaptive parameter expression to generate anb appropriate JSON string.
 
 ### Example
 
-In this example, we want to make the parameter **Threshold annotation** of the **Auto threshold 2D** node adaptive. ![Screenshot](../../assets/images/ui_edit_parameters_adaptive_custom_complex_parameter_example.png){ loading=lazy } The parameter explorer reveals that the parameter is complex due to the JSON code involving objects or lists. ![Screenshot](../../assets/images/ui_edit_parameters_adaptive_custom_complex_parameter_example.png){ loading=lazy } In this example, we want to determine the written annotation name via an adaptive parameter. Additionally, we enable the generation of a threshold annotation by setting the value of `enabled` to `true`.
+In this example, we want to make the parameter **Threshold annotation** of the **Auto threshold 2D** node adaptive.
+
+![Screenshot](../../assets/images/ui_edit_parameters_adaptive_custom_complex_parameter_example.png){ loading=lazy }
+
+The parameter explorer reveals that the parameter is complex due to the JSON code involving objects or lists.
+
+![Screenshot](../../assets/images/ui_edit_parameters_adaptive_custom_complex_parameter_example.png){ loading=lazy }
+
+In this example, we want to determine the written annotation name via an adaptive parameter. Additionally, we enable the generation of a threshold annotation by setting the value of `enabled` to `true`.
 
 ```json
 {"content":"THIS WILL BE CHANGED", "enabled": true}

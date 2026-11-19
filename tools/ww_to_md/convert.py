@@ -98,6 +98,48 @@ def _is_marker_unsafe(block: str) -> bool:
     return False
 
 
+def _img_starts_line(run: list[tuple[str, object]]) -> bool:
+    """True when an ``<img>`` about to be rendered sits at a line start.
+
+    The old web-help renders a line-starting image as a figure-level
+    ``<figure>`` block, while an image embedded *mid-line* — text
+    continues on the same line before it, e.g. the small data-type
+    icons — stays inline inside the run's paragraph (task-11 reading
+    pass, batch 2). An image with no preceding content in the container
+    starts the line by definition.
+    """
+    if not run:
+        return True
+    kind, value = run[-1]
+    if kind != "t":
+        return False  # directly after an element: same line
+    return value.split("\n")[-1].strip() == ""
+
+
+def _img_is_block(run: list[tuple[str, object]], img: etree._Element) -> bool:
+    """True when *img* stands alone on its source line (figure block).
+
+    Line-starting images with nothing else on that line render as a
+    ``<figure>`` block in the old web-help; an image with content
+    continuing on the same line — before *or* after it, e.g. the
+    toolbar-reference icons followed by ``or ++F1++`` on one line —
+    stays inline inside the run's paragraph (task-11 reading pass,
+    batch 2; verified against every non-``<p>`` image of the corpus).
+    """
+    if not _img_starts_line(run):
+        return False
+    tail = img.tail or ""
+    if tail.split("\n", 1)[0].strip():
+        return False  # text continues on the img's line
+    if "\n" not in tail:
+        sibling = img.getnext()
+        while sibling is not None and not isinstance(sibling.tag, str):
+            sibling = sibling.getnext()
+        if sibling is not None and (sibling.tag in INLINE or sibling.tag in _INLINE_EXTRA):
+            return False  # an inline element continues the img's line
+    return True
+
+
 def _strip_trailing(line: str) -> str:
     """Strip trailing whitespace, keeping the two-space hard-break marker."""
     return re.sub(r"[ \t]+$", lambda run: "  " if run.group(0) == "  " else "", line)
@@ -378,7 +420,13 @@ class Converter:
         """Render *el*'s children in block context.
 
         Inline runs between block elements are wrapped into paragraphs
-        (spec §5.2) so bare text is never dropped.
+        (spec §5.2) so bare text is never dropped. A direct-child
+        ``<img>`` of a non-``<p>`` container that stands alone on its
+        source line is its own block — the old web-help renders it as a
+        ``<figure>`` (task-11 reading pass, batch 2). An image with
+        content continuing on its line (e.g. the small data-type icons,
+        or the toolbar-reference ``[icon] or ++F1++`` shape) stays in
+        the run's paragraph; images inside a ``<p>`` are always inline.
         """
         blocks: list[str] = []
         run: list[tuple[str, object]] = []
@@ -395,7 +443,13 @@ class Converter:
         for child in el:
             if not isinstance(child.tag, str):
                 continue
-            if child.tag in INLINE or child.tag in _INLINE_EXTRA:
+            if child.tag == "img" and el.tag != "p" and _img_is_block(run, child):
+                flush()
+                # ``_render_img`` directly (not ``render_element``): it
+                # already emits its own anchor prefix, which the generic
+                # wrapper would prepend a second time.
+                blocks.append(self._render_img(child))
+            elif child.tag in INLINE or child.tag in _INLINE_EXTRA:
                 run.append(("e", child))
             else:
                 flush()

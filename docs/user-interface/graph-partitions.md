@@ -12,7 +12,9 @@ Assuming there is a pipeline that has to process hundreds or thousands of images
 
 Partitions allow the creation of *loops* by functionally splitting a pipeline into parts that are executed in a standard way and parts that are repeated per iteration step.
 
-![Concept behind partitions](../assets/images/ui_graph_partitions_concept.png){ loading=lazy } In the example above we have four partitions:
+![Concept behind partitions](../assets/images/ui_graph_partitions_concept.png){ loading=lazy }
+
+In the example above we have four partitions:
 
 1. One containing all operations related to handling files,
 2. Another partition that is repeated *per file*,
@@ -27,7 +29,9 @@ In the provided example, JIPipe would first execute all nodes in "File system", 
 
 ## Assigning partitions
 
-To assign nodes to a different partition, right-click a node or selection and choose an option in the **Move to partition ...** menu. ![Assigning graph partitions](../assets/images/ui_graph_partitions_assign.png){ loading=lazy }
+To assign nodes to a different partition, right-click a node or selection and choose an option in the **Move to partition ...** menu.
+
+![Assigning graph partitions](../assets/images/ui_graph_partitions_assign.png){ loading=lazy }
 
 !!! note
 
@@ -45,7 +49,11 @@ To create a looped partition, assign a set of connected nodes to the partition t
 
     As it is quite common that the majority of the workload involves memory-intensive image processing, we recommend to use the "Default" partition that is always assigned to newly created nodes as a looped partition.
 
-The partition then needs to be configured to operate as a loop by right-clicking a node assigned to the looped partition and selecting the **Edit partition** button. ![Editing partitions](../assets/images/ui_graph_partitions_edit.png){ loading=lazy } This will open a dialog where the **Iteration mode** can be set from **Passthrough** to **Loop (single data per slot)** or **Loop (multiple data per slot)**.
+The partition then needs to be configured to operate as a loop by right-clicking a node assigned to the looped partition and selecting the **Edit partition** button.
+
+![Editing partitions](../assets/images/ui_graph_partitions_edit.png){ loading=lazy }
+
+This will open a dialog where the **Iteration mode** can be set from **Passthrough** to **Loop (single data per slot)** or **Loop (multiple data per slot)**.
 
 !!! note
 

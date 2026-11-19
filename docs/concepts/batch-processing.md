@@ -43,7 +43,11 @@ An example of such a node is **Auto threshold 2D**
 
 ## Single data per slot iteration
 
-The node requires that each iteration step has exactly one data per slot (for example, one image needs to be assigned to one set of ROIs). To ensure this, JIPipe analyzes the [text annotations](annotations.md) of the inputs and uses them to group the data together. ![Example](../assets/images/concepts_batch_processing_iteration.png){ loading=lazy } By default, JIPipe only considers text annotations that start with a "#" sign, thus making a clear distinction between "important" and "non-important" annotations. You can configure this behavior via the [input manager](../user-interface/nodes/input-manager.md) interface.
+The node requires that each iteration step has exactly one data per slot (for example, one image needs to be assigned to one set of ROIs). To ensure this, JIPipe analyzes the [text annotations](annotations.md) of the inputs and uses them to group the data together.
+
+![Example](../assets/images/concepts_batch_processing_iteration.png){ loading=lazy }
+
+By default, JIPipe only considers text annotations that start with a "#" sign, thus making a clear distinction between "important" and "non-important" annotations. You can configure this behavior via the [input manager](../user-interface/nodes/input-manager.md) interface.
 
 !!! tip
 
@@ -75,6 +79,10 @@ This type of iteration is usually encountered in nodes that merge data, for exam
 
 ## Parameteric iteration
 
-Features like [external parameters](../user-interface/nodes/external-parameters.md) introduce parametric input slots that are highlighted by a different color. ![Example of parametric slots](../assets/images/concepts_batch_processing_parametric_slots.png){ loading=lazy } Such slots may be *excluded* from the calculations applied by JIPipe's standard iteration step generation method and act as additional layer of iteration.
+Features like [external parameters](../user-interface/nodes/external-parameters.md) introduce parametric input slots that are highlighted by a different color.
+
+![Example of parametric slots](../assets/images/concepts_batch_processing_parametric_slots.png){ loading=lazy }
+
+Such slots may be *excluded* from the calculations applied by JIPipe's standard iteration step generation method and act as additional layer of iteration.
 
 For example, if an **Auto threshold 2D** node executes its workload 10 times, as it receives 10 images, given 3 inputs from the **Parameters** slot, the workload would be executed 30 times, once per parameter set.

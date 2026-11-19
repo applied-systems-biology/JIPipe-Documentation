@@ -44,7 +44,11 @@ Nodes can be moved by ++"🖱 dragging"++ them by the *colored* (central) area o
 
 ## Connecting and disconnecting nodes
 
-To create a workflow, you need to connect nodes via their input and output slots. JIPipe supports simple (chain) connections, the formation of branches to process data with multiple paths, and due to JIPipe's [unique way of batch processing](../../concepts/batch-processing.md) also the merging of multiple data sources. ![Example of connection types](../../assets/images/ui_node_connection_types.png){ loading=lazy } There are multiple ways to create and delete connections between nodes:
+To create a workflow, you need to connect nodes via their input and output slots. JIPipe supports simple (chain) connections, the formation of branches to process data with multiple paths, and due to JIPipe's [unique way of batch processing](../../concepts/batch-processing.md) also the merging of multiple data sources.
+
+![Example of connection types](../../assets/images/ui_node_connection_types.png){ loading=lazy }
+
+There are multiple ways to create and delete connections between nodes:
 
 `Using your mouse`
 

@@ -12,11 +12,17 @@ JIPipe auto-selects artifacts based on a variety of criteria that include your o
 
 To review/configure the artifacts utilized in your project, navigate to **Project → Project settings** and browse through the entries in the **Plugins** category.
 
-![Artifact configuration in projects](../assets/images/ui_artifacts_project_management.png){ loading=lazy } Clicking the **Configure ...** button reveals a variety of options, including the manual setup of external dependencies.
+![Artifact configuration in projects](../assets/images/ui_artifacts_project_management.png){ loading=lazy }
+
+Clicking the **Configure ...** button reveals a variety of options, including the manual setup of external dependencies.
 
 Since JIPipe 5.0.0 the project overview will also make automated ⭐ suggestions regarding artifacts, including upgrading to GPU variants or using versions with bugfixes.
 
-Newer JIPipe versions also provide a panel in the status bar that allows to quickly configure artifacts or resolve issues. ![Artifacts manager](../assets/images/ui_artifacts_management_statusbar.png){ loading=lazy } Here you can also include local artifacts repositories if no or slow internet connection is available.
+Newer JIPipe versions also provide a panel in the status bar that allows to quickly configure artifacts or resolve issues.
+
+![Artifacts manager](../assets/images/ui_artifacts_management_statusbar.png){ loading=lazy }
+
+Here you can also include local artifacts repositories if no or slow internet connection is available.
 
 ## Offline artifacts { #offline-artifacts }
 
@@ -36,7 +42,11 @@ In JIPipe click the **Artifacts** button in the status bar and select **Add loca
 
     The plugin manager is only required if you installed a JIPipe plugin from another developer. All plugins that ship with JIPipe are automatically activated on installation.
 
-The plugin manager can be found by navigating to **Plugins → JIPipe plugins** (JIPipe 4.1.0 or older) or **Tools → Plugins → JIPipe plugins** (since JIPipe 4.2.0). ![JIPipe plugin manager](../assets/images/ui_plugins_manage_jipipe_plugins.png){ loading=lazy } In the window you can see a list of all available JIPipe plugins with the status. Select an item in the list to display more information, including the authors and license. Here you can also enable or disable plugins.
+The plugin manager can be found by navigating to **Plugins → JIPipe plugins** (JIPipe 4.1.0 or older) or **Tools → Plugins → JIPipe plugins** (since JIPipe 4.2.0).
+
+![JIPipe plugin manager](../assets/images/ui_plugins_manage_jipipe_plugins.png){ loading=lazy }
+
+In the window you can see a list of all available JIPipe plugins with the status. Select an item in the list to display more information, including the authors and license. Here you can also enable or disable plugins.
 
 After you made changes, you will be prompted to restart JIPipe.
 

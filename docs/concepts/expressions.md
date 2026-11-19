@@ -12,7 +12,13 @@ Expression-style parameters can be easily identified by the term *Expression* :
 
 Some expressions also indicate when or how many times they are executed:
 
-![Additional indication](../assets/images/concepts_expressions_usage.png){ loading=lazy } Each expression parameter comes with an **Edit** button that opens an editor that lists all available operations, variables, and constants. The editor also applies a syntax check. ![Expression editor](../assets/images/concepts_expressions_editor.png){ loading=lazy } The expression language has six basic components:
+![Additional indication](../assets/images/concepts_expressions_usage.png){ loading=lazy }
+
+Each expression parameter comes with an **Edit** button that opens an editor that lists all available operations, variables, and constants. The editor also applies a syntax check.
+
+![Expression editor](../assets/images/concepts_expressions_editor.png){ loading=lazy }
+
+The expression language has six basic components:
 
 `Constants`
 
@@ -42,11 +48,15 @@ Empty expressions automatically fall back to the boolean constant `true`, which 
 
 ## Testing expressions
 
-JIPipe provides a developer tool that allows you to play around with expressions similar to a calculator. You can find it by navigating to **Tools → Development → Calculator** ![The calculator tool](../assets/images/concepts_expressions_calculator.png){ loading=lazy }
+JIPipe provides a developer tool that allows you to play around with expressions similar to a calculator. You can find it by navigating to **Tools → Development → Calculator**
+
+![The calculator tool](../assets/images/concepts_expressions_calculator.png){ loading=lazy }
 
 ## Accessing variables
 
-Variables are usually received from outside and may include annotations, data, measurements, or other values. Most expression-based parameters provide information to the expression editor which variables are available. ![Information about variables](../assets/images/concepts_expressions_variables.png){ loading=lazy }
+Variables are usually received from outside and may include annotations, data, measurements, or other values. Most expression-based parameters provide information to the expression editor which variables are available.
+
+![Information about variables](../assets/images/concepts_expressions_variables.png){ loading=lazy }
 
 !!! note
 

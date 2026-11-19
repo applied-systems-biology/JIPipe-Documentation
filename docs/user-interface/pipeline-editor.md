@@ -27,7 +27,9 @@ The pipeline/workflow editor is the central component of JIPipe, as it allows yo
 
 ## Workflow
 
-The workflow contains [nodes](nodes/index.md) that are connected into a pipeline. ![Small pipeline](../assets/images/example_small_pipeline_1.png){ loading=lazy }
+The workflow contains [nodes](nodes/index.md) that are connected into a pipeline.
+
+![Small pipeline](../assets/images/example_small_pipeline_1.png){ loading=lazy }
 
 !!! note
 

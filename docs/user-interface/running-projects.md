@@ -8,7 +8,15 @@
 
     This article is about running the whole project. If you want to run a single node, you can find a guide [here](nodes/running-nodes.md).
 
-You can instruct JIPipe to run the whole project by clicking the **Run** button at the top-right corner of the JIPipe window. ![The run button](../assets/images/ui_run_button.png){ loading=lazy } Clicking the **Run** button will open a new dialog (newly introduced in JIPipe 5.0.0) that lists a variety of available run options. ![New project run dialog](../assets/images/ui_run_project_new.png){ loading=lazy } On the left-hand side, all options will be listed that include
+You can instruct JIPipe to run the whole project by clicking the **Run** button at the top-right corner of the JIPipe window.
+
+![The run button](../assets/images/ui_run_button.png){ loading=lazy }
+
+Clicking the **Run** button will open a new dialog (newly introduced in JIPipe 5.0.0) that lists a variety of available run options.
+
+![New project run dialog](../assets/images/ui_run_project_new.png){ loading=lazy }
+
+On the left-hand side, all options will be listed that include
 
 `Run sets`
 

@@ -22,15 +22,21 @@ JPipe comes with its own 5D filament processing library that was custom-built fr
 
 `Graph`
 
-:   All vertices and edges are part of a ![Icon](../../assets/images/data-type-filaments.png){ loading=lazy } **Filaments 3D** graph data object. ![Example](../../assets/images/filaments_graph_example.png){ loading=lazy }
+:   All vertices and edges are part of a ![Icon](../../assets/images/data-type-filaments.png){ loading=lazy } **Filaments 3D** graph data object.
+
+    ![Example](../../assets/images/filaments_graph_example.png){ loading=lazy }
 
 `Filament/Component`
 
-:   A filament or filament component is the set of all vertices that have a path between each other. The following example has two components: ![Example](../../assets/images/filaments_components_example.png){ loading=lazy }
+:   A filament or filament component is the set of all vertices that have a path between each other. The following example has two components:
+
+    ![Example](../../assets/images/filaments_components_example.png){ loading=lazy }
 
 `Line`
 
-:   A line is a filament component where the <abbr title="Vertex degree">degree</abbr> of all its vertices is at most two (either it is an endpoint or a line segment). ![Example](../../assets/images/filaments_lines_example.png){ loading=lazy }
+:   A line is a filament component where the <abbr title="Vertex degree">degree</abbr> of all its vertices is at most two (either it is an endpoint or a line segment).
+
+    ![Example](../../assets/images/filaments_lines_example.png){ loading=lazy }
 
 ## Related topics
 

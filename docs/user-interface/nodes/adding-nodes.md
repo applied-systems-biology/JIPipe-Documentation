@@ -4,7 +4,11 @@ Nodes can be added via the **Add nodes** panel or the **Find matching node** dia
 
 ## Add nodes panel
 
-The **Add nodes** panel can be (by default) found at the left [sidebar](../pipeline-editor.md). ![Add nodes panel](../../assets/images/ui_sidebar_add_nodes_annotated.png){ loading=lazy } The panel has three main components:
+The **Add nodes** panel can be (by default) found at the left [sidebar](../pipeline-editor.md).
+
+![Add nodes panel](../../assets/images/ui_sidebar_add_nodes_annotated.png){ loading=lazy }
+
+The panel has three main components:
 
 `➊ Search bar`
 

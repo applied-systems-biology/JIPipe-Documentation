@@ -234,11 +234,15 @@ While JIPipe currently does not have any advanced debugging features, you can ut
 
 `Full script printout`
 
-:   As JIPipe applies modifications to your script, it will print the final script into the log window: ![Screenshot of the log window](../assets/images/python_debug_full_code.png){ loading=lazy }
+:   As JIPipe applies modifications to your script, it will print the final script into the log window:
+
+    ![Screenshot of the log window](../assets/images/python_debug_full_code.png){ loading=lazy }
 
 `Commandline run command`
 
-:   JIPipe will also log all environment variables and the full run command: ![Screenshot of the log window](../assets/images/python_debug_run_command.png){ loading=lazy }
+:   JIPipe will also log all environment variables and the full run command:
+
+    ![Screenshot of the log window](../assets/images/python_debug_run_command.png){ loading=lazy }
 
 `Python stdout/stderr output`
 

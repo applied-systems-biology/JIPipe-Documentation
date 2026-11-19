@@ -16,7 +16,9 @@ While most modern PCs are equipped with sufficient hard drive space, you still m
 
 If you save a project into a directory and execute it in any form, you will notice a `JIPipe.tmp.dir` directory next to the project file.
 
-![JIPipe tmp dir](../assets/images/concepts_memory_tmp_dir.png){ loading=lazy } This directory contains various files that JIPipe uses to execute workflows. And while JIPipe usually automatically removes unnecessary files, some may be left behind for various reasons, for example if a workflow crashes.
+![JIPipe tmp dir](../assets/images/concepts_memory_tmp_dir.png){ loading=lazy }
+
+This directory contains various files that JIPipe uses to execute workflows. And while JIPipe usually automatically removes unnecessary files, some may be left behind for various reasons, for example if a workflow crashes.
 
 It is thus a good idea to regularly remove such directories if you are sure that JIPipe is currently not running.
 
@@ -26,7 +28,11 @@ The available random access memory (RAM) of a PC is usually considerably lower t
 
 JIPipe and all other programs use the RAM to store data. This includes the *memory cache* results produced by [nodes](../user-interface/nodes/running-nodes.md).
 
-We highly recommend to monitor how much RAM JIPipe is utilizing via the dedicated UI at the bottom right: ![RAM indicator](../assets/images/concepts_memory_ram.png){ loading=lazy } If the bar reaches nearly 100%, JIPipe will slow down or may crash.
+We highly recommend to monitor how much RAM JIPipe is utilizing via the dedicated UI at the bottom right:
+
+![RAM indicator](../assets/images/concepts_memory_ram.png){ loading=lazy }
+
+If the bar reaches nearly 100%, JIPipe will slow down or may crash.
 
 You can prevent this by following a few tips:
 

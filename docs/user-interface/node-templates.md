@@ -10,19 +10,25 @@ The node templates feature allows you to build a collection of custom nodes or p
 
     If you want to just remember a commonly used node, you can pin them via the [add nodes panel](nodes/adding-nodes.md) by right-clicking them and selecting the **Pin** option.
 
-The default location of the **Templates** panel is at the bottom left of the window. ![The node templates panel](../assets/images/ui_node_templates_panel.png){ loading=lazy }
+The default location of the **Templates** panel is at the bottom left of the window.
+
+![The node templates panel](../assets/images/ui_node_templates_panel.png){ loading=lazy }
 
 ## Creating templates
 
 You can create a template from any selection of nodes (single or multiple). If you have multiple nodes, the template will remember the connections between them.
 
-1. Select the nodes that should be converted into a template ![Selected nodes](../assets/images/ui_node_templates_create_selection.png){ loading=lazy }
-2. Right-click a node and select the **Create node template** operation. Alternatively, you can also find the ![icon](../assets/images/star.png){ loading=lazy } button in the [editing toolbar](pipeline-editor.md). ![Create template option](../assets/images/ui_node_templates_create_action.png){ loading=lazy }
-3. You will be asked where the template should be stored. Choose **Globally** if you want to re-use the template in other projects or **Inside project** if the template should be only available within the project, for example for students. ![Storage location dialog](../assets/images/ui_node_templates_create_storage_location.png){ loading=lazy }  
+1. Select the nodes that should be converted into a template  
+    ![Selected nodes](../assets/images/ui_node_templates_create_selection.png){ loading=lazy }
+2. Right-click a node and select the **Create node template** operation. Alternatively, you can also find the ![icon](../assets/images/star.png){ loading=lazy } button in the [editing toolbar](pipeline-editor.md).  
+    ![Create template option](../assets/images/ui_node_templates_create_action.png){ loading=lazy }
+3. You will be asked where the template should be stored. Choose **Globally** if you want to re-use the template in other projects or **Inside project** if the template should be only available within the project, for example for students.  
+    ![Storage location dialog](../assets/images/ui_node_templates_create_storage_location.png){ loading=lazy }
     !!! tip
 
         You can later copy templates between global and project storage.
-4. A dialog will appear where you can customize the template. Here you can also set the name. ![Node template editor](../assets/images/ui_node_templates_create_edit.png){ loading=lazy }  
+4. A dialog will appear where you can customize the template. Here you can also set the name.  
+    ![Node template editor](../assets/images/ui_node_templates_create_edit.png){ loading=lazy }
     !!! tip
 
         You can open the same dialog later on and change settings.

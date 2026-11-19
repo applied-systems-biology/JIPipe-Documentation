@@ -1,6 +1,8 @@
 # Measurements
 
-The filament toolkit can calculate measurements for vertices, edges, and filament components. ![Nodes overview](../../assets/images/filaments_measurement_nodes.png){ loading=lazy }
+The filament toolkit can calculate measurements for vertices, edges, and filament components.
+
+![Nodes overview](../../assets/images/filaments_measurement_nodes.png){ loading=lazy }
 
 ## Measuring vertices { #vertices }
 
@@ -120,7 +122,9 @@ Radius-corrected length measurements add the radius of each degree-1 vertex, and
 
 ### Simplified graph { #simplified_graph_info }
 
-The simplified graph is calculated by skipping all degree-2 vertices and directly connecting the lines. You can explicitly calculate the simplified graph by using the node **Simplify filaments**. ![Example](../../assets/images/filaments_simplified_example.png){ loading=lazy }
+The simplified graph is calculated by skipping all degree-2 vertices and directly connecting the lines. You can explicitly calculate the simplified graph by using the node **Simplify filaments**.
+
+![Example](../../assets/images/filaments_simplified_example.png){ loading=lazy }
 
 ### Bounding box measurements { #bounding_measurements_info }
 

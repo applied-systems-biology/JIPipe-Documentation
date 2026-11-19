@@ -58,7 +58,9 @@ The idea behind a *visual programming language* is to skip the writing of the sc
 
 The equivalent workflow in JIPipe would look as following:
 
-<a id="example"></a>![concepts_blobs_3_workflow.png](../assets/images/concepts_blobs_3_workflow.png){ loading=lazy } [Download JIPipe project (*.jip)](../assets/resources/blobs_3_example_pipeline.jip)
+<a id="example"></a>![concepts_blobs_3_workflow.png](../assets/images/concepts_blobs_3_workflow.png){ loading=lazy }
+
+[Download JIPipe project (*.jip)](../assets/resources/blobs_3_example_pipeline.jip)
 
 ## Nodes in JIPipe
 

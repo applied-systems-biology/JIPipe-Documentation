@@ -4,7 +4,15 @@ External parameters are used if you want to run a node for multiple parameter se
 
 ## Enabling external parameters
 
-External parameters are deactivated by default and must be enabled by selecting **External → Enable external parameters** from within the parameter editor. ![Screenshot](../../assets/images/ui_edit_parameters_enable_external_parameters.png){ loading=lazy } You will notice that the node gains an additional slot **Parameters** that has a different coloring, indicating that the received data is used for parameter operations. ![Node with external parameters slot](../../assets/images/ui_edit_parameters_enable_external_parameters_node.png){ loading=lazy } The node now expects that you provide it with parameter sets.
+External parameters are deactivated by default and must be enabled by selecting **External → Enable external parameters** from within the parameter editor.
+
+![Screenshot](../../assets/images/ui_edit_parameters_enable_external_parameters.png){ loading=lazy }
+
+You will notice that the node gains an additional slot **Parameters** that has a different coloring, indicating that the received data is used for parameter operations.
+
+![Node with external parameters slot](../../assets/images/ui_edit_parameters_enable_external_parameters_node.png){ loading=lazy }
+
+The node now expects that you provide it with parameter sets.
 
 ## Creating parameter sets
 
@@ -12,13 +20,17 @@ JIPipe handles parameter sets just like any other data, meaning that you can cre
 
 The easiest way of creating a new parameter set can be accessed by right-clicking an empty space within the pipeline and selecting the **Add parameter sets here ...** or by pressing ++"Ctrl"+"Shift"+"A"++.
 
-![Screenshot](../../assets/images/ui_edit_parameters_create_external_parameters.png){ loading=lazy } You will be prompted with a dialog that contains all existing and available nodes. Select the node of interest and select the parameters that should be controlled via external parameters.
+![Screenshot](../../assets/images/ui_edit_parameters_create_external_parameters.png){ loading=lazy }
+
+You will be prompted with a dialog that contains all existing and available nodes. Select the node of interest and select the parameters that should be controlled via external parameters.
 
 !!! tip
 
     Hold ++"Shift"++ to select multiple parameters in the list on the right-hand side.
 
-![Screenshot](../../assets/images/ui_edit_parameters_create_external_parameters_dialog.png){ loading=lazy } In this example, we selected only `Radius`.
+![Screenshot](../../assets/images/ui_edit_parameters_create_external_parameters_dialog.png){ loading=lazy }
+
+In this example, we selected only `Radius`.
 
 After confirming by clicking **Select**, a new **Define multiple parameters** node will appear in the pipeline. Connect it to the **Parameters** input of the **Median filter 2D**.
 
@@ -26,11 +38,19 @@ After confirming by clicking **Select**, a new **Define multiple parameters** no
 
     You can connect the same **Define multiple parameters** for multiple nodes. Feel free to save parameter sets as [node template](../node-templates.md) and re-use them in other projects.
 
-![Screenshot](../../assets/images/ui_edit_parameters_external_parameters_connected_example.png){ loading=lazy } Then the **Define multiple parameters** must be configured with the desired parameter sets by selecting the node and navigating to the **Parameters** tab and clicking the **Edit parameters** button. ![Screenshot](../../assets/images/ui_edit_parameters_external_parameters_edit_parameter_sets.png){ loading=lazy }
+![Screenshot](../../assets/images/ui_edit_parameters_external_parameters_connected_example.png){ loading=lazy }
+
+Then the **Define multiple parameters** must be configured with the desired parameter sets by selecting the node and navigating to the **Parameters** tab and clicking the **Edit parameters** button.
+
+![Screenshot](../../assets/images/ui_edit_parameters_external_parameters_edit_parameter_sets.png){ loading=lazy }
 
 ## Parameter set editor interface
 
-The parameter editor interface allows you to add/remove parameter sets (rows) and determine which parameters should be controlled via external parameters (columns). ![Parameter set editor](../../assets/images/ui_parameter_set_editor_annotated.png){ loading=lazy } The editor has three main interface components:
+The parameter editor interface allows you to add/remove parameter sets (rows) and determine which parameters should be controlled via external parameters (columns).
+
+![Parameter set editor](../../assets/images/ui_parameter_set_editor_annotated.png){ loading=lazy }
+
+The editor has three main interface components:
 
 `➊ Toolbar`
 
@@ -77,4 +97,6 @@ An example is the testing of the r1 and r2 parameters of the **Morphological Fea
 
 To make the setup easier, one can make use of the **Multiply parameters** node that receives two or more inputs and generates the combinations of all parameter sets. In our case, we would create one **Define multiple parameters** node for only the r1 values and another node only for the r2 values. Then the two parameter sets are combined with **Multiply parameters**.
 
-![Screenshot](../../assets/images/ui_external_parameters_multiply_example.png){ loading=lazy } [Download example project](../../assets/resources/multiplying-external-parameters-example.zip)
+![Screenshot](../../assets/images/ui_external_parameters_multiply_example.png){ loading=lazy }
+
+[Download example project](../../assets/resources/multiplying-external-parameters-example.zip)
