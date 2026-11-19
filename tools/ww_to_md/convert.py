@@ -1,0 +1,763 @@
+"""Writerside XHTML → Markdown renderer (Material for MkDocs dialect).
+
+The rendering rules follow the task-4 table: inline markers via an open
+stack, GFM pipe tables, Material admonitions/tabs/grid cards, and the
+dark-mode image pairing from spec §5.3. ``inject_title`` and
+``expand_includes`` run before rendering; ``normalize_markdown`` cleans
+up after it.
+
+Rendering-table addition (R-10(d)): a ``def`` outside a ``deflist``
+(the table defines ``def`` only as a deflist item) falls back to a
+bold lead-in — ``**Title**`` term + ``:   `` body — so the brief's
+bare-def test holds; corpus defs all sit inside deflists and keep the
+backticked term.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import textwrap
+from collections.abc import Mapping
+from pathlib import Path
+
+from lxml import etree
+
+from .text import INLINE, BLOCK, close_open_inline, normalize_text, subst
+
+#: Writerside DTD entities lxml cannot resolve offline (recover mode would
+#: silently drop them, losing content such as ``%APPDATA%``).
+_ENTITIES = {"&percnt;": "&#37;"}
+
+_INLINE_EXTRA = frozenset({"b", "i", "span", "br", "abbr", "resource"})
+
+#: Opening Markdown marker per inline tag (closed by the same marker).
+_MARKER: dict[str, str] = {
+    "emphasis": "*",
+    "strong": "**",
+    "control": "**",
+    "b": "**",
+    "i": "*",
+    "code": "`",
+    "path": "`",
+    "shortcut": "++",
+}
+
+#: Tab captions for tabs whose first child is a language code block.
+_LANG_TITLES = {"python": "Python", "r": "R", "java": "Java", "bash": "Bash", "sh": "Bash"}
+
+_H1_LINE = re.compile(r"[ \t]*#[ \t]+([^\n]*)\n")
+
+
+class UnknownTag(Exception):
+    """Raised by the renderer for a tag without a rendering rule."""
+
+    def __init__(self, tag: str, title: str | None = None):
+        super().__init__(tag)
+        self.tag = tag
+        self.title = title
+
+
+def _parse(text: str) -> etree._Element | None:
+    """Parse XHTML tolerantly; returns None when nothing usable remains."""
+    for entity, reference in _ENTITIES.items():
+        text = text.replace(entity, reference)
+    try:
+        return etree.fromstring(text.encode("utf-8"), etree.XMLParser(recover=True))
+    except etree.XMLSyntaxError:
+        return None
+
+
+def _slug(title: str) -> str:
+    """MkDocs-style anchor: lowercase, alphanumerics and hyphens."""
+    slug = re.sub(r"\s+", "-", title.strip().lower())
+    slug = re.sub(r"[^a-z0-9-]", "", slug)
+    slug = re.sub(r"-{2,}", "-", slug).strip("-")
+    return slug or "section"
+
+
+def _indent(text: str, width: int) -> str:
+    pad = " " * width
+    return "\n".join(pad + line if line.strip() else line for line in text.split("\n"))
+
+
+def inject_title(xhtml: str, title: str | None, source_stem: str) -> str:
+    """Ensure the document starts with ``# {title}``.
+
+    An existing top-level H1 is kept when it already carries the title
+    and renamed otherwise; a ``<topic title="…">`` equal to *title*
+    suppresses injection (the renderer takes the title from the
+    ``page_title`` argument, never from the attribute). Unparseable
+    input (e.g. an already-Markdown page) is handled on the raw text.
+    """
+    if not title:
+        return xhtml
+    stripped = xhtml.lstrip()
+    prefix = len(xhtml) - len(stripped)
+    match = _H1_LINE.match(stripped)
+    if match:
+        if match.group(1).strip() == title:
+            return xhtml
+        return xhtml[:prefix] + f"# {title}\n" + xhtml[prefix + len(match.group(0)):]
+    root = _parse(xhtml)
+    if root is not None and isinstance(root.tag, str) and root.tag == "topic" and root.get("title") == title:
+        return xhtml
+    return f"# {title}\n\n{xhtml}"
+
+
+def expand_includes(xhtml: str, titles: Mapping[str, str], variables: Mapping[str, str],
+                    sources: Mapping[str, str], notes: list[str] | None = None) -> str:
+    """Inline every ``<include>`` from its source topic.
+
+    ``titles`` maps an element id to the topic file holding it; the
+    ``from`` attribute is the fallback. The include's ``<var>`` children
+    substitute ``%name%`` tokens in the copied fragment's ``id``
+    attributes (Writerside's parameterized ids, e.g.
+    ``data_storage_info%id_postfix%`` — matched by their base name).
+    Unresolvable includes are left in place and reported via *notes*.
+    """
+    if "<include" not in xhtml:
+        return xhtml
+    root = _parse(xhtml)
+    if root is None:
+        return xhtml
+    for include in list(root.iter("include")):
+        element_id = include.get("element-id")
+        if not element_id:
+            raise ValueError("include: element-id required")
+        local_vars = {v.get("name"): v.get("value") or "" for v in include.findall("var")}
+        source_name = titles.get(element_id) or include.get("from")
+        source_text = sources.get(source_name) if source_name else None
+        if not source_text:
+            if notes is not None:
+                notes.append(f"include: source {source_name!r} not found for element-id {element_id!r}")
+            continue
+        source_root = _parse(source_text)
+        target = None
+        if source_root is not None:
+            for el in source_root.iter():
+                if isinstance(el.tag, str) and el.get("id"):
+                    if el.get("id") == element_id or el.get("id").split("%")[0] == element_id:
+                        target = el
+                        break
+        if target is None:
+            if notes is not None:
+                notes.append(f"include: element-id {element_id!r} not found in {source_name!r}")
+            continue
+        copy = etree.fromstring(etree.tostring(target), etree.XMLParser(recover=True))
+        for el in copy.iter():
+            if el.get("id"):
+                el.set("id", subst(el.get("id"), local_vars))
+        if include.getparent() is not None:
+            include.getparent().replace(include, copy)
+        if notes is not None:
+            notes.append(f"include: inlined {element_id!r} from {source_name!r} {local_vars or ''}".rstrip())
+    return etree.tostring(root, encoding="unicode")
+
+
+def normalize_markdown(md: str) -> str:
+    """Tidy rendered Markdown outside fenced blocks.
+
+    Trailing whitespace is stripped and runs of 3+ newlines collapse to
+    a single blank line; fenced code blocks pass through untouched. A
+    single trailing newline is ensured.
+    """
+    lines: list[str] = []
+    in_fence = False
+    for line in md.split("\n"):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            lines.append(line.rstrip())
+            continue
+        lines.append(line if in_fence else re.sub(r"[ \t]+$", "", line))
+    collapsed: list[str] = []
+    blanks = 0
+    in_fence = False
+    for line in lines:
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            blanks = 0
+            collapsed.append(line)
+            continue
+        if not in_fence and not line:
+            blanks += 1
+            if blanks >= 2:
+                continue
+        else:
+            blanks = 0
+        collapsed.append(line)
+    text = "\n".join(collapsed)
+    if text.strip():
+        return text.rstrip("\n") + "\n"
+    return ""
+
+
+class Converter:
+    """Renders one Writerside XHTML document into Material Markdown."""
+
+    def __init__(self, venue: Mapping[str, str], variables: Mapping[str, str],
+                 transforms=(), dry_run: bool = False):
+        self.venue = venue
+        self.variables = variables
+        self.transforms = tuple(transforms)
+        self.dry_run = dry_run
+        self.notes: list[str] = []
+        self.current_source: str = ""
+        self.current_fmt: str = "md"
+        self.current_page_dir: str = "."
+        self.anchors: list[tuple[int, str]] = []
+        self._open: list[str] = []
+        self._heading_level = 1
+        self._page_images: set[str] = set()
+
+    # ------------------------------------------------------------------ top
+
+    def convert_text(self, xhtml: str, source: str, page_title: str | None = None,
+                     heading_level: int = 1) -> str:
+        """Full document → Markdown.
+
+        Applies ``inject_title``, then ``expand_includes``, then the
+        renderer, then trailing-whitespace cleanup. A leading injected
+        H1 becomes the page heading at *heading_level*.
+        """
+        self.current_source = source
+        # Task 5 passes the topic file name; the venue placement gives the
+        # real page directory for link/asset relativity.
+        self.current_page_dir = os.path.dirname(self.venue.get(source) or source)
+        self._heading_level = heading_level
+        xhtml = inject_title(xhtml, page_title, Path(source).stem)
+
+        h1 = None
+        match = _H1_LINE.match(xhtml)
+        if match:
+            h1 = match.group(1).strip()
+            xhtml = xhtml[match.end():]
+
+        xhtml = expand_includes(xhtml, {}, self.variables, {self.current_source: xhtml},
+                                notes=self.notes)
+
+        parts: list[str] = []
+        if h1 is not None:
+            parts.append(self._heading_line(h1, heading_level))
+        elif page_title:
+            parts.append(self._heading_line(subst(page_title, self.variables), heading_level))
+
+        root = _parse(xhtml)
+        if root is None:
+            body = xhtml.strip()
+            if body:
+                self.notes.append(f"{source}: not XML; passed through as Markdown")
+                parts.append(body)
+        else:
+            self._collect_images(root)
+            if isinstance(root.tag, str) and root.tag == "section-starting-page":
+                # Markdown starting pages embed the block after their H1;
+                # the recovered root is the block itself.
+                parts.append(self.render_element(root))
+            else:
+                parts.extend(self.render_children(root))
+        return normalize_markdown("\n\n".join(p for p in parts if p))
+
+    def _heading_line(self, title: str, level: int) -> str:
+        title = subst(title, self.variables).strip()
+        self.anchors.append((level, _slug(title)))
+        return f"{'#' * level} {title}"
+
+    def _collect_images(self, root: etree._Element) -> None:
+        self._page_images = {
+            os.path.basename(img.get("src") or "")
+            for img in root.iter("img") if img.get("src")
+        }
+
+    # -------------------------------------------------------------- blocks
+
+    def render_children(self, el: etree._Element) -> list[str]:
+        """Render *el*'s children in block context.
+
+        Inline runs between block elements are wrapped into paragraphs
+        (spec §5.2) so bare text is never dropped.
+        """
+        blocks: list[str] = []
+        run: list[tuple[str, object]] = []
+
+        def flush() -> None:
+            if run:
+                text = self._render_inline_run(run)
+                if text.strip():
+                    blocks.append(text)
+                run.clear()
+
+        if el.text:
+            run.append(("t", el.text))
+        for child in el:
+            if not isinstance(child.tag, str):
+                continue
+            if child.tag in INLINE or child.tag in _INLINE_EXTRA:
+                run.append(("e", child))
+            else:
+                flush()
+                blocks.append(self.render_element(child))
+            if child.tail:
+                run.append(("t", child.tail))
+        flush()
+        return blocks
+
+    def render_element(self, el: etree._Element) -> str:
+        method = getattr(self, "_render_" + el.tag.replace("-", "_"), None)
+        if method is None:
+            raise UnknownTag(el.tag)
+        return method(el)
+
+    def _render_topic(self, el: etree._Element) -> str:
+        return "\n\n".join(self.render_children(el))
+
+    def _render_chapter(self, el: etree._Element) -> str:
+        level = self._heading_level + 1
+        title = subst(el.get("title") or el.get("id") or "Untitled", self.variables).strip()
+        element_id = el.get("id")
+        self.anchors.append((level, element_id or _slug(title)))
+        head = f"{'#' * level} {title}"
+        if element_id:
+            head += f" {{ #{element_id} }}"
+        outer = self._heading_level
+        self._heading_level = level
+        try:
+            body = self.render_children(el)
+        finally:
+            self._heading_level = outer
+        return "\n\n".join([head, *body])
+
+    def _render_p(self, el: etree._Element) -> str:
+        return "\n\n".join(self.render_children(el))
+
+    def _admonition(self, el: etree._Element, kind: str, name: str | None = None) -> str:
+        head = f"!!! {kind}" + (f' "{name}"' if name else "")
+        inner = "\n\n".join(self.render_children(el))
+        if not inner.strip():
+            return head
+        return f"{head}\n\n{_indent(inner, 4)}"
+
+    def _render_tip(self, el): return self._admonition(el, "tip")
+
+    def _render_note(self, el): return self._admonition(el, "note")
+
+    def _render_warning(self, el): return self._admonition(el, "warning")
+
+    def _render_todo(self, el): return self._admonition(el, "warning", "Todo")
+
+    def _render_list(self, el: etree._Element) -> str:
+        ordered = el.get("type") == "decimal"
+        items = []
+        for index, li in enumerate(el.findall("li"), 1):
+            marker = f"{index}. " if ordered else "- "
+            items.append(marker + self._item_content(li))
+        return "\n".join(items)
+
+    def _item_content(self, el: etree._Element) -> str:
+        """Content of a list item / step: first block on the marker line."""
+        blocks = [b for b in self.render_children(el) if b.strip()]
+        if not blocks:
+            return ""
+        first = blocks[0]
+        if len(blocks) > 1 and not first.endswith("  "):
+            first += "  "  # hard break keeps continuation lines inside the item
+        rest = [_indent(b, 4) for b in blocks[1:]]
+        return "\n".join([first, *rest])
+
+    def _render_deflist(self, el: etree._Element) -> str:
+        return "\n\n".join(self._def_item(d) for d in el.findall("def"))
+
+    def _def_item(self, el: etree._Element) -> str:
+        """Definition-list item inside a ``<deflist>``: backticked term."""
+        return self._def_markdown(el, f"`{subst(el.get('title') or '', self.variables).strip()}`")
+
+    def _render_def(self, el: etree._Element) -> str:
+        """Generic ``<def>`` entry (outside a ``<deflist>``): bold term.
+
+        The rendering table defines ``def`` only inside a deflist; the
+        brief's own inline test requires a bare def to carry a bold
+        term, so a standalone def degrades to a bold term paragraph
+        (see task-4-report.md).
+        """
+        title = subst(el.get("title") or "", self.variables).strip()
+        return self._def_markdown(el, f"**{title}**" if title else "")
+
+    def _def_markdown(self, el: etree._Element, term: str) -> str:
+        inner = "\n\n".join(b for b in self.render_children(el) if b.strip())
+        if not inner.strip():
+            return term
+        indented = _indent(inner, 4)
+        first, *rest = indented.split("\n")
+        definition = "\n".join([":   " + first[4:], *rest])
+        return f"{term}\n\n{definition}" if term else definition
+
+    def _render_procedure(self, el: etree._Element) -> str:
+        items = []
+        for index, step in enumerate(el.findall("step"), 1):
+            title = subst(step.get("title") or "", self.variables).strip()
+            marker = f"{index}. **{title}** " if title else f"{index}. "
+            items.append(marker + self._item_content(step))
+        return "\n".join(items)
+
+    def _render_step(self, el: etree._Element) -> str:
+        return self._render_procedure(_wrap("procedure", [el]))
+
+    def _render_tabs(self, el: etree._Element) -> str:
+        parts = []
+        for tab in el.findall("tab"):
+            title = subst(tab.get("title") or "", self.variables).strip() or self._caption_of(tab)
+            inner = "\n\n".join(b for b in self.render_children(tab) if b.strip())
+            body = _indent(inner, 4) if inner else ""
+            parts.append(f'=== "{title}"\n\n{body}'.rstrip())
+        return "\n\n".join(parts)
+
+    def _render_tab(self, el: etree._Element) -> str:
+        return self._render_tabs(_wrap("tabs", [el]))
+
+    def _caption_of(self, tab: etree._Element) -> str:
+        """Tab caption for tabs whose first child is a language code block."""
+        for child in tab:
+            if isinstance(child.tag, str) and child.tag == "code-block":
+                lang = (child.get("lang") or "").strip()
+                return _LANG_TITLES.get(lang.lower(), lang) if lang else ""
+            break
+        return ""
+
+    def _render_code_block(self, el: etree._Element) -> str:
+        if el.get("collapsible"):
+            self.notes.append(f"{self.current_source}: code-block collapsible attribute dropped")
+        text = el.text or ""
+        for child in el:
+            text += child.text or ""
+            text += child.tail or ""
+        code = textwrap.dedent(text).strip("\n")
+        info = (el.get("lang") or "").strip()
+        caption = el.get("caption")
+        if caption:
+            info = (info + f' title="{caption}"').strip()
+        fence = "```" + info
+        return f"{fence}\n{code}\n```" if code else f"{fence}\n```"
+
+    def _render_table(self, el: etree._Element) -> str:
+        rows = el.findall("tr")
+        if not rows:
+            return ""
+        counts = [len(tr.findall("td")) for tr in rows]
+        if len(set(counts)) > 1:
+            self.notes.append(f"{self.current_source}: ragged table → raw HTML fallback")
+            return etree.tostring(el, encoding="unicode")
+        grid = [[self._cell(td) for td in tr.findall("td")] for tr in rows]
+        width = max(counts)
+        grid = [row + [""] * (width - len(row)) for row in grid]
+        lines = ["| " + " | ".join(grid[0]) + " |", "| " + " | ".join(["---"] * width) + " |"]
+        both = (el.get("style") or "") == "both"
+        for row in grid[1:]:
+            cells = list(row)
+            if both and cells and cells[0]:
+                cells[0] = f"**{cells[0]}**"
+            lines.append("| " + " | ".join(cells) + " |")
+        return "\n".join(lines)
+
+    def _cell(self, td: etree._Element) -> str:
+        return self.render_inline_as_block(td).replace("|", "\\|").strip()
+
+    def _render_hr(self, el: etree._Element) -> str:
+        return "---"
+
+    def _render_misc(self, el: etree._Element) -> str:
+        self.notes.append(f"{self.current_source}: <misc> dropped")
+        return ""
+
+    def _render_include(self, el: etree._Element) -> str:
+        self.notes.append(f"{self.current_source}: unresolved <include> dropped")
+        return ""
+
+    def _render_var(self, el: etree._Element) -> str:
+        return ""
+
+    def _render_title(self, el: etree._Element) -> str:
+        self.notes.append(f"{self.current_source}: stray <title> dropped")
+        return ""
+
+    def _render_description(self, el: etree._Element) -> str:
+        self.notes.append(f"{self.current_source}: stray <description> dropped")
+        return ""
+
+    def _render_category(self, el: etree._Element) -> str:
+        return "\n\n".join(self.render_children(el))
+
+    def _render_seealso(self, el: etree._Element) -> str:
+        links = [self._render_a(a) for a in el.iter("a")]
+        body = "\n".join(f"- {link}" for link in links if link)
+        return f"## Related topics\n\n{body}" if body else "## Related topics"
+
+    def _render_spotlight(self, el: etree._Element) -> str:
+        self.notes.append(f"{self.current_source}: <spotlight> outside a starting page")
+        return self._grid(self._spotlight_cards(el))
+
+    def _render_primary(self, el: etree._Element) -> str:
+        self.notes.append(f"{self.current_source}: <primary> outside a starting page")
+        return self._grid(self._group_cards(el, "primary"))
+
+    def _render_secondary(self, el: etree._Element) -> str:
+        self.notes.append(f"{self.current_source}: <secondary> outside a starting page")
+        return self._grid(self._group_cards(el, "secondary"))
+
+    def _render_section_starting_page(self, el: etree._Element) -> str:
+        cards: list[list[str]] = []
+        hero_title = hero_description = None
+        for child in el:
+            tag = child.tag
+            if tag == "title":
+                hero_title = child
+            elif tag == "description":
+                hero_description = child
+            elif tag == "spotlight":
+                cards.extend(self._spotlight_cards(child))
+            elif tag in ("primary", "secondary"):
+                cards.extend(self._group_cards(child, tag))
+            else:
+                self.render_element(child)  # misc &c.: dispatched for their notes/drops
+        if hero_title is not None or hero_description is not None:
+            card = []
+            if hero_title is not None:
+                card.append(f"<h3>{normalize_text(subst(hero_title.text or '', self.variables))}</h3>")
+            card.append("---")
+            if hero_description is not None:
+                text = self.render_inline_as_block(hero_description).strip()
+                if text:
+                    card.append(text)
+            cards.insert(0, [block for block in card if block])
+        return self._grid(cards)
+
+    @staticmethod
+    def _grid(cards: list[list[str]]) -> str:
+        rendered = []
+        for card in cards:
+            first, *rest = card
+            body = "\n\n".join([first, *(_indent(b, 4) for b in rest)]) if rest else first
+            rendered.append(f"-   {body}")
+        return "\n\n".join(["<div class=\"grid cards\" markdown>", *rendered, "</div>"])
+
+    def _spotlight_cards(self, el: etree._Element) -> list[list[str]]:
+        cards = []
+        for a in el.findall("a"):
+            summary = subst(a.get("summary") or "", self.variables).strip()
+            label = self._inline_label(a)
+            card = [f"**{label}**", "---"]
+            if summary:
+                card.append(f"*{summary}*")
+            card.append(f"[:octicons-arrow-right-24: {label}]({self._resolve_href(a)})")
+            cards.append(card)
+        return cards
+
+    def _group_cards(self, el: etree._Element, kind: str) -> list[list[str]]:
+        title_el = el.find("title")
+        head = (f"<h3>{normalize_text(subst(title_el.text or '', self.variables))}</h3>"
+                if title_el is not None else "")
+        suffix = " .md-button--primary" if kind == "primary" else ""
+        card = [block for block in [head, "---"] if block]
+        for a in el.findall("a"):
+            summary = subst(a.get("summary") or "", self.variables).strip()
+            if summary:
+                card.append(f"*{summary}*")
+            href = self._resolve_href(a)
+            card.append(f"[:octicons-arrow-right-24: {self._inline_label(a)}]({href}){{ .md-button{suffix} }}")
+        return [card] if card else []
+
+    # -------------------------------------------------------------- inline
+
+    def render_inline_as_block(self, el: etree._Element) -> str:
+        """Block content flattened to one inline string (cells, steps)."""
+        if el.tag == "deflist":
+            return " ".join(self.render_inline_as_block(d) for d in el.findall("def"))
+        if el.tag == "def":
+            title = subst(el.get("title") or "", self.variables).strip()
+            body = self.render_inline_as_block(_wrap("span", list(el), text=el.text))
+            return f"`{title}`: {body}" if title else body
+        if el.tag == "list":
+            return " ".join(self.render_inline_as_block(li) for li in el.findall("li"))
+        pieces = []
+        if el.text and el.text.strip():
+            pieces.append(self._text_piece(el.text))
+        for child in el:
+            if not isinstance(child.tag, str):
+                continue
+            if child.tag in INLINE or child.tag in _INLINE_EXTRA:
+                pieces.append(self._render_inline_element(child))
+            else:
+                pieces.append(self.render_inline_as_block(child))
+            if child.tail and child.tail.strip():
+                pieces.append(self._text_piece(child.tail))
+        return " ".join(piece for piece in pieces if piece)
+
+    def _inline_label(self, el: etree._Element) -> str:
+        return self.render_inline_as_block(_wrap("span", list(el), text=el.text)).strip()
+
+    def _tokens(self, el: etree._Element) -> list[tuple[str, object]]:
+        tokens: list[tuple[str, object]] = []
+        if el.text:
+            tokens.append(("t", el.text))
+        for child in el:
+            if isinstance(child.tag, str):
+                tokens.append(("e", child))
+            if child.tail:
+                tokens.append(("t", child.tail))
+        return tokens
+
+    def _render_inline_run(self, tokens: list[tuple[str, object]]) -> str:
+        pieces: list[str] = []
+        pending_space = False
+
+        def emit(piece: str) -> None:
+            nonlocal pending_space
+            if piece:
+                if pending_space and pieces:
+                    pieces.append(" ")
+                pieces.append(piece)
+            pending_space = False
+
+        for kind, value in tokens:
+            if kind == "t":
+                raw = value  # type: ignore[union-attr]
+                if not raw.strip():
+                    pending_space = pending_space or bool(raw)
+                    continue
+                if raw[:1].isspace():
+                    pending_space = pending_space or bool(pieces)
+                emit(self._text_piece(raw))
+                pending_space = raw[-1:].isspace()
+            else:
+                el = value  # type: ignore[assignment]
+                if el.tag in BLOCK:
+                    # Block child mid-run (open-stack trick): balance the
+                    # open markers around the flattened block.
+                    if self._open:
+                        emit("".join(close_open_inline(self._open)))
+                        emit(self.render_inline_as_block(el))
+                        emit("".join(_MARKER.get(t, "") for t in self._open))
+                    else:
+                        emit(self.render_inline_as_block(el))
+                else:
+                    emit(self._render_inline_element(el))
+        return "".join(pieces)
+
+    def _render_inline_element(self, el: etree._Element) -> str:
+        tag = el.tag
+        marker = _MARKER.get(tag, "")
+        if marker:
+            self._open.append(tag)
+        try:
+            if tag == "ui-path":
+                return f"**{self._ui_path_text(el)}**"
+            if tag == "shortcut":
+                return f"++{self._shortcut_text(el)}++"
+            if tag in ("code", "path"):
+                return f"`{self._plain_text(el)}`"
+            if tag == "a":
+                return self._render_a(el)
+            if tag == "img":
+                return self._render_img(el)
+            if tag in ("tooltip", "abbr"):
+                return self._render_abbr(el)
+            if tag == "resource":
+                return self._render_resource(el)
+            if tag == "br":
+                return "\\\n"
+            if tag not in INLINE and tag not in _INLINE_EXTRA:
+                raise UnknownTag(tag)
+            inner = self._render_inline_run(self._tokens(el))
+            return f"{marker}{inner}{marker}"
+        finally:
+            if marker:
+                self._open.pop()
+
+    def _text_piece(self, raw: str) -> str:
+        core = normalize_text(raw)
+        core = subst(core, self.variables)
+        return core.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    def _plain_text(self, el: etree._Element) -> str:
+        return normalize_text("".join(el.itertext()))
+
+    def _ui_path_text(self, el: etree._Element) -> str:
+        text = subst(normalize_text("".join(el.itertext())), self.variables)
+        return " → ".join(part.strip() for part in text.split("|"))
+
+    def _shortcut_text(self, el: etree._Element) -> str:
+        text = subst(normalize_text("".join(el.itertext())), self.variables)
+        return re.sub(r"\s+", "+", text)
+
+    def _render_abbr(self, el: etree._Element) -> str:
+        term = subst(el.get("term") or el.get("title") or "", self.variables)
+        return f'<abbr title="{term}">{self.render_inline_as_block(_wrap("span", list(el), text=el.text))}</abbr>'
+
+    def _render_a(self, el: etree._Element) -> str:
+        href = el.get("href")
+        label = self._inline_label(el)
+        if not href:
+            return label
+        title_attr = el.get("title")
+        suffix = f' "{title_attr}"' if title_attr else ""
+        return f"[{label}]({self._resolve_href(el)}{suffix})"
+
+    def _resolve_href(self, el_or_href) -> str:
+        href = el_or_href if isinstance(el_or_href, str) else (el_or_href.get("href") or "")
+        if href.startswith(("http://", "https://", "mailto:", "#")):
+            return href
+        if href.endswith((".topic", ".md")):
+            target = self.venue.get(href)
+            if target is None:
+                self.notes.append(f"{self.current_source}: link {href!r} not in venue map")
+                target = Path(href).stem.lower() + ".md"
+            return os.path.relpath(target, self.current_page_dir or ".")
+        return href
+
+    def _asset_url(self, src: str, folder: str) -> str:
+        if src.startswith(("http://", "https://")):
+            return src
+        name = os.path.basename(src.replace("\\", "/"))
+        target = f"assets/{folder}/{name}"
+        rel = os.path.relpath(target, self.current_page_dir or ".") if self.current_page_dir else target
+        if not rel.startswith(".."):
+            rel = "../" + rel
+        return rel
+
+    def _render_img(self, el: etree._Element) -> str:
+        for transform in self.transforms:
+            transform(el)
+        src = el.get("src") or ""
+        alt = subst(el.get("alt") or "", self.variables)
+        url = self._asset_url(src, "images") + self._scheme_suffix(src)
+        return f"![{alt}]({url}){{ loading=lazy }}"
+
+    def _scheme_suffix(self, src: str) -> str:
+        """``#only-light``/``#only-dark`` for page-local dark-variant pairs."""
+        name = os.path.basename(src.replace("\\", "/"))
+        base, ext = os.path.splitext(name)
+        if base.endswith("_dark"):
+            if base[:-5] + ext in self._page_images:
+                return "#only-dark"
+        elif base + "_dark" + ext in self._page_images:
+            return "#only-light"
+        return ""
+
+    def _render_video(self, el: etree._Element) -> str:
+        attrs = '<video controls preload="metadata"'
+        if el.get("preview-src"):
+            attrs += f' poster="{self._asset_url(el.get("preview-src"), "images")}"'
+        attrs += f' src="{self._asset_url(el.get("src") or "", "images")}"></video>'
+        return attrs
+
+    def _render_resource(self, el: etree._Element) -> str:
+        label = self._inline_label(el)
+        return f"[{label}]({self._asset_url(el.get('src') or '', 'resources')})"
+
+
+def _wrap(tag: str, children, text: str | None = None) -> etree._Element:
+    """Small helper to re-dispatch an orphan child through its parent's renderer."""
+    el = etree.Element(tag)
+    el.text = text
+    for child in children:
+        el.append(child)
+    return el
