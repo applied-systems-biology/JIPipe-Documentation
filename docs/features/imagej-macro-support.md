@@ -1,7 +1,5 @@
 # ImageJ macro support
 
-<a id="ImageJ-macro-support"></a>
-
 JIPipe supports the execution of *most* ImageJ macros through a node:
 
 `Run ImageJ macro`

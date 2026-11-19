@@ -1,7 +1,5 @@
 # Expressions
 
-<a id="Expressions"></a>
-
 JIPipe features its own expression language that is used for generating or filtering statistics or data, dynamically adapting parameters, configuring project or application settings, and more. Thus, it is useful to be familiar with the expression language and associated features.
 
 !!! note
@@ -52,7 +50,7 @@ Variables are usually received from outside and may include annotations, data, m
 
 !!! note
 
-    There are certain variables that cannot be known by the JIPipe user interface, for example, if they are generated during the runtime. In such cases, the editor will indicate those via placeholders `...`. In certain cases, the editor will try to estimate the variables from cached values.
+    There are certain variables that cannot be known by the JIPipe user interface, for example, if they are generated during the runtime. In such cases, the editor will indicate those via placeholders `< ... >`. In certain cases, the editor will try to estimate the variables from cached values.
 
 To access a variable within an expression, type it in:
 
@@ -99,7 +97,7 @@ Especially when working with [text annotations](annotations.md), it is common to
 
 :   Use `TO_BOOLEAN` to convert data into true/false.
 
-    - For numbers, all values = 1 are converted to `true`, otherwise `false`
+    - For numbers, all values &gt;= 1 are converted to `true`, otherwise `false`
     - For strings, all values that have a case-insensitve match to `"TRUE"`, `"T"`, `"ON"`, `"YES"`, or `"Y"` are converted to `true`
 
 ## Multiple statements
@@ -280,7 +278,7 @@ The expression language supports the simple conditional processing.
 Use the `IF_ELSE` function to return the second or the third parameter depending on the first parameter.
 
 ```JavaScript
-IF_ELSE(1  3, "Universe works as expected", "The matrix is broken")
+IF_ELSE(1 < 3, "Universe works as expected", "The matrix is broken")
 ```
 
 will return "Universe works as expected".
@@ -293,7 +291,7 @@ will return "Universe works as expected".
 
     ```JavaScript
                     SET_VARIABLE("a", 5);
-    IF_ELSE_EXPR(1  3, a * 2, b * 2)
+    IF_ELSE_EXPR(1 < 3, a * 2, b * 2)
     ```
 
     that will crash due to a missing variable "b".
@@ -304,7 +302,7 @@ If you know that one of the `IF_ELSE` branches will yield an error, you can use 
 
 ```JavaScript
                 SET_VARIABLE("a", 5);
-IF_ELSE_EXPR(1  3, "a * 2", "b * 2")
+IF_ELSE_EXPR(1 < 3, "a * 2", "b * 2")
 ```
 
 will return "10" without throwing an error.
@@ -428,12 +426,12 @@ The following operators are supported, ordered by their precedence (i.e. operato
 | 6 | `x - y` | Numbers | Subtract two numbers | `11 - 3` |
 | 6 | x CONTAINS y y IN x | Lists/Strings | Check if a lists/string contains an element/substring | `1 IN ARRAY(1, 2, 3)` |
 | 6 | `x + y` | Numbers/Strings/Lists | Adds two numbers/lists/strings | 11 + 3 ARRAY(1,2) + ARRAY(3) "a" + "b" |
-| 5 | `x y` | Numbers | Less than | `5 10` |
-| 5 | `x y` | Numbers | Greater than | `5 10` |
-| 5 | `x = y` | Numbers | Less than or equal | `5 = 10` |
-| 5 | `x = y` | Numbers | Greater than or equal | `5 = 10` |
+| 5 | `x < y` | Numbers | Less than | `5 < 10` |
+| 5 | `x > y` | Numbers | Greater than | `5 > 10` |
+| 5 | `x <= y` | Numbers | Less than or equal | `5 <= 10` |
+| 5 | `x >= y` | Numbers | Greater than or equal | `5 >= 10` |
 | 5 | x == y x EQUALS y | Anything | Equality check | `1 == 1` |
 | 5 | x != y x UNEQUAL y | Anything | Inequality check | `value != 10` |
 | 3 | !x NOT x | Boolean | Invert boolean | `NOT value IN ARRAY(1, 2, 3)` |
-| 2 | x y x AND y | Boolean | Boolean AND | `Area 5 AND Area 10` |
-| 2 | x \| y x OR y | Boolean | Boolean OR | `Area 5 OR Area 10` |
+| 2 | x &amp; y x AND y | Boolean | Boolean AND | `Area > 5 AND Area < 10` |
+| 2 | x \| y x OR y | Boolean | Boolean OR | `Area > 5 OR Area < 10` |

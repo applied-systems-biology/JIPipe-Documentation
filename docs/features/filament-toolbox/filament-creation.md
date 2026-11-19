@@ -1,6 +1,4 @@
-# Filament creation
-
-<a id="Filament-creation"></a>
+# Generating filaments
 
 The standard way of generating a filament graph requires an already existing mask image or ROI that contains the objects to be converted into filaments.
 

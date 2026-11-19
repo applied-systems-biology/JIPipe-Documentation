@@ -1,7 +1,5 @@
 # Deployment
 
-<a id="Deployment"></a>
-
 <div class="grid cards" markdown>
 
 -   <h3>Advanced deployment guides</h3>

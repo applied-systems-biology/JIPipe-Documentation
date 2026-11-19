@@ -1,7 +1,5 @@
 # R integration
 
-<a id="R-integration"></a>
-
 JIPipe provides nodes that allow to execute *native* R code and use it to process data. All nodes that are relevant to R processing can be found in the **Miscellaneous → R script** [category](../user-interface/nodes/adding-nodes.md). The following nodes are available:
 
 `R script (iterating) ⭐`
@@ -37,9 +35,9 @@ On executing the R script, JIPipe will automatically inject the following global
 
 | Name | Description |
 | --- | --- |
-| `JIPipe.InputSlotRowCounts` | Named list of the number of input data provided by the given input (always 1 for *R script (iterating)* ). count - JIPipe.InputSlotRowCounts$Input |
-| `JIPipe.TextAnnotations` | Named list of the text annotations associated to the current iteration step. value - JIPipe.TextAnnotations$key |
-| `JIPipe.InputSlotRowTextAnnotations` | Named list of the text annotations associated to the input slot row. This may be helpful if you want to access the annotations before merging them. value - JIPipe.InputSlotRowTextAnnotations$key |
+| `JIPipe.InputSlotRowCounts` | Named list of the number of input data provided by the given input (always 1 for *R script (iterating)* ). count &lt;- JIPipe.InputSlotRowCounts$Input |
+| `JIPipe.TextAnnotations` | Named list of the text annotations associated to the current iteration step. value &lt;- JIPipe.TextAnnotations$key |
+| `JIPipe.InputSlotRowTextAnnotations` | Named list of the text annotations associated to the input slot row. This may be helpful if you want to access the annotations before merging them. value &lt;- JIPipe.InputSlotRowTextAnnotations$key |
 | `JIPipe.Variables` | Named list of variables from the **Script variables** parameter of the node. |
 
 ### JIPipe-generated functions
@@ -71,7 +69,7 @@ To copy data from the JIPipe into an R variable you will need to use the JIPipe-
 
     ```python
     # Import as from input "Input"
-    df - JIPipe.GetInputAsDataFrame("Input")
+    df <- JIPipe.GetInputAsDataFrame("Input")
     ```
 
 === "Other data types"
@@ -80,7 +78,7 @@ To copy data from the JIPipe into an R variable you will need to use the JIPipe-
 
     ```python
     # Get the path where the data is stored
-    folder - JIPipe.GetInputFolder("Input", row=0)
+    folder <- JIPipe.GetInputFolder("Input", row=0)
 
     # You can use for example Sys.glob(file.path(folder, "*.tif")) to find all TIFF files
     # Please adapt this for your data
@@ -115,7 +113,7 @@ Depending on which kind of data you want to export, you will have the following 
     # For example we have a ggplot plot
 
     # Get the output directory
-    folder - JIPipe.AddOutputFolder("Output", annotations=list())
+    folder <- JIPipe.AddOutputFolder("Output", annotations=list())
 
     # Save the file
     # The file name is not important, just the extension
@@ -128,7 +126,7 @@ Depending on which kind of data you want to export, you will have the following 
 
     ```python
     # Get the output directory
-    folder - JIPipe.AddOutputFolder("Output", annotations=list())
+    folder <- JIPipe.AddOutputFolder("Output", annotations=list())
 
     # Export everything into folder
     ```
@@ -358,7 +356,7 @@ You can always override the utilized R version on a node, project, and applicati
 
 === "Project ⭐"
 
-    1. Click the **Infos Settings** button at the top right.
+    1. Click the **Infos &amp; Settings** button at the top right.
     2. Go to the **Settings** tab on the right-hand side and select **Plugins → R integration** .
     3. Ensure that **Project default environment** is enabled.
     4. Click the **Configure ...** button and select one of the options.

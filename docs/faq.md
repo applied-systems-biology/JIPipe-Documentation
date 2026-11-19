@@ -1,6 +1,4 @@
-# FAQ
-
-<a id="FAQ"></a>
+# Frequently asked questions
 
 ## I installed JIPipe via the ImageJ plugin manager and it doesn't start or is broken in other ways
 
@@ -30,7 +28,7 @@ You can override environments on a node, project, and application level.
 
 `Overriding on a project level`
 
-:   To change the Python environment for a whole project, click the **Info Settings** button at the top right of the window and go to the **Settings** tab on the right-hand side. Go to the **Plugins → Python integration** page and click the **Configure...** button at the **Project default environment** item. Select one of the provided options.
+:   To change the Python environment for a whole project, click the **Info &amp; Settings** button at the top right of the window and go to the **Settings** tab on the right-hand side. Go to the **Plugins → Python integration** page and click the **Configure...** button at the **Project default environment** item. Select one of the provided options.
 
 `Overriding on an application level`
 

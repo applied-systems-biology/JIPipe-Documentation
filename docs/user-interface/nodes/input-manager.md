@@ -1,7 +1,5 @@
 # Input manager
 
-<a id="Input-manager"></a>
-
 The input manager (or **Inputs** panel) is the main way to debug and control the generation of [iteration steps](../../concepts/batch-processing.md). The panel can be accessed by selecting a node and navigating to the **Inputs** panel.
 
 The input manager is organized into three parts:

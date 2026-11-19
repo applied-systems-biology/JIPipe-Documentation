@@ -1,7 +1,5 @@
 # Filament toolbox
 
-<a id="Filament-toolbox"></a>
-
 JPipe comes with its own 5D filament processing library that was custom-built from scratch. The filament processing toolkit is capable of working with filaments and their components on different levels:
 
 `Vertex`

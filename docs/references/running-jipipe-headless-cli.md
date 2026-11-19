@@ -1,6 +1,4 @@
-# Running JIPipe headless CLI
-
-<a id="Running-JIPipe-headless-CLI"></a>
+# Running JIPipe headless/CLI
 
 You can run JIPipe pipelines using a command line interface (CLI) and inside headless environments.
 
@@ -26,18 +24,18 @@ You can list the available parameters with
 JIPipe CLI https://www.jipipe.org/
 Developed by Applied Systems Biology, HKI Jena, Germany
 
-run options
+run <options>
 Runs a project file and writes outputs to the specified directory.
---project Project file                                                       Sets the project file to run
+--project <Project file>                                                       Sets the project file to run
 
 Optional parameters:
---output-folder Output folder                                                Sets the output directory (if not set, will use a temporary directory)
---num-threads N=1,2,...                                                      Sets the maximum number of threads for parallelization
---overwrite-parameters JSON file                                             Overrides parameters from a JSON file (key to value pairing)
---PNode ID/Parameter ID Parameter Value (JSON)                           Overrides one parameter from the specified JSON data
---overwrite-user-directories JSON file                                       Read user directory overrides from a JSON file (object with key to value pairing)
---UUser directory key User directory value                                 Overrides one user directory key with the specified directory
---output-results all/none/only-compartment-outputs                           Determines which standard JIPipe outputs are written (default: all)
+--output-folder <Output folder>                                                Sets the output directory (if not set, will use a temporary directory)
+--num-threads <N=1,2,...>                                                      Sets the maximum number of threads for parallelization
+--overwrite-parameters <JSON file>                                             Overrides parameters from a JSON file (key to value pairing)
+--P<Node ID>/<Parameter ID> <Parameter Value (JSON)>                           Overrides one parameter from the specified JSON data
+--overwrite-user-directories <JSON file>                                       Read user directory overrides from a JSON file (object with key to value pairing)
+--U<User directory key> <User directory value>                                 Overrides one user directory key with the specified directory
+--output-results <all/none/only-compartment-outputs>                           Determines which standard JIPipe outputs are written (default: all)
 
 Advanced settings:
 --verbose                                                                      Print all initialization logs (a lot of text)
@@ -45,7 +43,7 @@ Advanced settings:
 --fast-init                                                                    Skips the validation steps to make the JIPipe initialization faster
 
 To run this tool, execute following command:
-ImageJ executable --debug --pass-classpath --full-classpath --main-class org.hkijena.jipipe.cli.JIPipeCLIMain
+<ImageJ executable> --debug --pass-classpath --full-classpath --main-class org.hkijena.jipipe.cli.JIPipeCLIMain
 
 Environment variables:
 JIPIPE_OVERRIDE_USER_DIR_BASE                                                  Overrides the base directory where JIPipe looks for profiles (the directory itself will contain sub-directories for the JIPipe version)

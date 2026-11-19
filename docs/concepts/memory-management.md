@@ -1,7 +1,5 @@
 # Memory management
 
-<a id="Memory-management"></a>
-
 Due to the relatively large size of images compared to other data, the high number of images, and the limitations in available system memory, it is important to keep an eye on how much is used by JIPipe.
 
 Computers have three main memory types:

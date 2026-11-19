@@ -1,7 +1,5 @@
 # Project overview
 
-<a id="Project-overview"></a>
-
 The project overview tab is a useful tool for guiding users through your project and avoiding overloading them with the full complexity of the workflow or compartment graphs. It can be opened by clicking the **Project** button at the top-right of the window and (since JIPipe 5.0.0) will also automatically open if the current user is not in the list of known project authors.
 
 ![Project overview](../assets/images/ui_project_overview.png){ loading=lazy }

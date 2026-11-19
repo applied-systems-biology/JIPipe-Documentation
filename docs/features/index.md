@@ -1,7 +1,5 @@
 # Features
 
-<a id="Features"></a>
-
 <div class="grid cards" markdown>
 
 -   <h3>JIPipe features</h3>

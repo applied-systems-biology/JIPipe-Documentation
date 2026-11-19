@@ -1,6 +1,4 @@
-# Filament measurements
-
-<a id="Filament-measurements"></a>
+# Measurements
 
 The filament toolkit can calculate measurements for vertices, edges, and filament components. ![Nodes overview](../../assets/images/filaments_measurement_nodes.png){ loading=lazy }
 

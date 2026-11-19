@@ -1,6 +1,4 @@
-# Filament metadata storage
-
-<a id="Filament-metadata-storage"></a>
+# Storing metadata into filaments
 
 !!! warning
 

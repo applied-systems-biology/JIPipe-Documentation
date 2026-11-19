@@ -1,7 +1,5 @@
 # Batch processing
 
-<a id="Batch-processing"></a>
-
 JIPipe is a workflow language designed for batch processing and thus implements a variety of features that are designed to make batch processing convenient to implement while ensuring maximum flexibility.
 
 Generally, all JIPipe relies on two core concepts regarding the batch processing:

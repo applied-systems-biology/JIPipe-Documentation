@@ -29,6 +29,23 @@ from .text import INLINE, BLOCK, close_open_inline, normalize_text, subst
 #: silently drop them, losing content such as ``%APPDATA%``).
 _ENTITIES = {"&percnt;": "&#37;"}
 
+#: XML prolog and DOCTYPE, stripped before the tolerant parse. Inside the
+#: synthetic ``<ww-body>`` root of ``_parse_full`` a ``<!DOCTYPE>`` is
+#: bogus markup: libxml2's recover mode then treats even the *predefined*
+#: entities (``&lt;``, ``&gt;``, ``&amp;``) as unresolved references and
+#: silently drops them — losing ``<``/``>``/``&`` from code blocks, tables,
+#: and control labels (task-11 reading pass, batch 1). Neither the corpus
+#: nor loose Markdown sources carry an internal DTD subset, so a plain
+#: ``<!DOCTYPE … >`` cover is enough.
+_XML_PROLOG = re.compile(r"^(?:\s*<\?xml\b[^?]*\?>)?(?:\s*<!DOCTYPE\b[^>]*>)?\s*")
+
+#: A raw ``<`` inside a double-quoted attribute value (ill-formed XML the
+#: Writerside editor tolerates — e.g. R-integration's ``title="<Returns>"``).
+#: libxml2's recover mode re-syncs after each one and *degrades the rest of
+#: the document*, dropping ``&lt;``/``&gt;``/``&amp;`` entities from later
+#: text nodes; escaping them up front keeps the parse well-formed.
+_BAD_ATTR_LT = re.compile(r'([a-zA-Z-]+\s*=\s*")([^"<]*<[^"]*)(")')
+
 _INLINE_EXTRA = frozenset({"b", "i", "span", "br", "abbr", "resource"})
 
 #: Opening Markdown marker per inline tag (closed by the same marker).
@@ -99,6 +116,10 @@ def _parse(text: str) -> etree._Element | None:
     """Parse XHTML tolerantly; returns None when nothing usable remains."""
     for entity, reference in _ENTITIES.items():
         text = text.replace(entity, reference)
+    text = _BAD_ATTR_LT.sub(
+        lambda m: m.group(1) + m.group(2).replace("<", "&lt;").replace(">", "&gt;") + m.group(3),
+        text,
+    )
     try:
         return etree.fromstring(text.encode("utf-8"), etree.XMLParser(recover=True))
     except etree.XMLSyntaxError:
@@ -120,9 +141,16 @@ def _parse_full(text: str) -> etree._Element | None:
     parse identically either way and keep their original root (equal
     text volume → direct parse), preserving the
     ``<section-starting-page>`` root handling.
+
+    The XML prolog/DOCTYPE is stripped first: inside ``<ww-body>`` the
+    DOCTYPE is bogus markup, and recover mode then drops even the
+    predefined entities (``&lt;``, ``&gt;``, ``&amp;``) — silently losing
+    characters. Without it the leaked ``!DOCTYPE …`` text also inflates
+    the wrapped volume, making the mangled parse win for every
+    DOCTYPE-carrying topic.
     """
-    direct = _parse(text)
-    wrapped = _parse(f"<ww-body>{text}</ww-body>")
+    direct = _parse(_XML_PROLOG.sub("", text, count=1))
+    wrapped = _parse(f"<ww-body>{_XML_PROLOG.sub('', text, count=1)}</ww-body>")
     if direct is None:
         return wrapped
     if wrapped is None:
@@ -513,7 +541,21 @@ class Converter:
             head = f"{index}. **{title}**" if title else f"{index}."
             blocks = [b for b in self.render_children(step) if b.strip()]
             items.append(self._marker_blocks(head, blocks))
-        return "\n".join(items)
+        body = "\n".join(items)
+        # A titled procedure carries its own heading (Writerside renders it
+        # above the steps; the old web help shows it as an <h3> inside
+        # ``procedure-steps``) — without it the section heading is lost
+        # (task-11 reading pass: ImageJ-update-site, Manual-installation).
+        title = subst(el.get("title") or "", self.variables).strip()
+        if not title:
+            return body
+        level = self._heading_level + 2
+        element_id = subst(el.get("id") or "", self.variables) or None
+        self.anchors.append((level, element_id or _slug(title)))
+        head = f"{'#' * level} {title}"
+        if element_id:
+            head += f" {{ #{element_id} }}"
+        return f"{head}\n\n{body}"
 
     def _marker_blocks(self, head: str, blocks: list[str]) -> str:
         """A step's marker line plus its content blocks.

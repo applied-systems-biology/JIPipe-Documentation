@@ -1,6 +1,4 @@
-# Concepts
-
-<a id="Concepts"></a>
+# Basics
 
 <div class="grid cards" markdown>
 

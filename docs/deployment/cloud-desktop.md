@@ -1,7 +1,5 @@
 # Cloud desktop
 
-<a id="Cloud-desktop"></a>
-
 !!! note
 
     This information is only applicable to JIPipe 6.0.0 and newer

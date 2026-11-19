@@ -1,7 +1,5 @@
 # Graph compartments
 
-<a id="Graph-compartments"></a>
-
 For larger projects that may involve hundreds of nodes, it becomes at some point essential to split the pipeline into smaller units, for example one for file handling, another for segmentation, and units for handling visualizations or generating statistics.
 
 Graph compartments are JIPipe's main mode of visually separating the workflow into multiple units *without* splitting the pipeline from a functional standpoint. This means that nodes in two different compartments are technically still part of the same pipeline, but are organized via the user interface.

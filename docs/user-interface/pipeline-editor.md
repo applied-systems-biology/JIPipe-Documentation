@@ -1,7 +1,5 @@
 # Pipeline editor
 
-<a id="Pipeline-editor"></a>
-
 ![Pipeline editor](../assets/images/ui_pipeline_editor.png){ loading=lazy }
 
 The pipeline/workflow editor is the central component of JIPipe, as it allows you to determine the processing steps and their order. The user interface can be divided in three main regions:

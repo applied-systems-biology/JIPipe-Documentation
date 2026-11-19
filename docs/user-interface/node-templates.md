@@ -1,7 +1,5 @@
 # Node templates
 
-<a id="Node-templates"></a>
-
 The node templates feature allows you to build a collection of custom nodes or pipelines that can be easily shared with other people.
 
 !!! tip

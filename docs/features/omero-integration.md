@@ -1,7 +1,5 @@
 # OMERO integration
 
-<a id="OMERO-integration"></a>
-
 JIPipe provides support for exploring OMERO databases and uploading and downloading data.
 
 ## Connecting to OMERO

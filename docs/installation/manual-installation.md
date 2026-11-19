@@ -12,6 +12,8 @@
 
     Please do **not** enable the JIPipe update site while using a manually installed plugin. The files may conflict and will cause errors.
 
+### Manual JIPipe installation
+
 1. Download a version of [Fiji](https://fiji.sc/) for your operating system. Extract the package with the tools provided by your operating system.
 2. Start Fiji and go start the update manager by navigating to **Help → Update...**. Follow the instructions until the update manager is ready. You should be able to see a button **Manage Update Sites**.  
     !!! note

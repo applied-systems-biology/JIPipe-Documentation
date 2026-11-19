@@ -1,7 +1,5 @@
 # Visual programming
 
-<a id="Visual-programming"></a>
-
 JIPipe is a *visual programming language*, meaning that it allows you to program your advanced own image/data analysis workflows, but without involving any (or only minimal in certain cases) writing of text-based scripts. The main goal is to allow everyone to create *reproducible* workflows, even if they are not a programmer.
 
 ## From ImageJ to visual flow charts

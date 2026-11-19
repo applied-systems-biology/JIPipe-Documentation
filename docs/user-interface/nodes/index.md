@@ -1,7 +1,5 @@
 # Nodes
 
-<a id="Nodes"></a>
-
 !!! tip
 
     We highly recommend to learn about the basic principles behind [visual programming](../../concepts/visual-programming.md) if you are not yet familiar with that concept.

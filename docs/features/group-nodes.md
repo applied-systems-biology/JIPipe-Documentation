@@ -1,7 +1,5 @@
 # Group nodes
 
-<a id="Group-nodes"></a>
-
 Group nodes are a way to convert a set of nodes into a single node, thus making the algorithm easier to re-use and share. Groups can be also setup to repeat their contents per input (loop) for memory efficiency.
 
 !!! note

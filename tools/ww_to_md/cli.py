@@ -18,7 +18,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from .convert import Converter, UnknownTag, _parse, expand_includes, inject_title
-from .site import Site, resolves_map
+from .site import Site, kebab_to_title, resolves_map
 from .text import build_vars
 
 _LOG = logging.getLogger(__name__)
@@ -64,6 +64,25 @@ def _own_title(text: str) -> str | None:
     return None
 
 
+def _page_titles(tree_titles: Mapping[str, str], sources: Mapping[str, str]) -> dict[str, str]:
+    """Page H1 titles: j.tree entries refined by the topics' own titles.
+
+    A ``toc-element`` ``title`` attribute is the tree's authored override
+    and wins. Otherwise the topic file's ``<topic title="…">`` attribute is
+    the authored page title — what the Writerside nav and the old web help
+    displayed ("Generating filaments", not the stem-derived "Filament
+    creation") — and beats the stem-derived fallback (task-11 reading
+    pass; the landing-page case of task 5's report is the same rule).
+    """
+    titles = dict(tree_titles)
+    for topic, title in titles.items():
+        source = sources.get(topic)
+        own = _own_title(source) if source else None
+        if own and title == kebab_to_title(Path(topic).stem):
+            titles[topic] = own
+    return titles
+
+
 def _sources(inputs: Sequence[Path], notes: list[str]) -> dict[str, str]:
     """Read every ``.topic``/``.md`` file of the input directories."""
     sources: dict[str, str] = {}
@@ -106,9 +125,9 @@ def write_docs(inputs, docs_dir, *, dry_run: bool = False, images_dir=None,
     tree_path = root / "j.tree"
     site = Site(tree_path)
     venue = build_venue(tree_path)
-    titles = site.tree_titles()
     variables = build_vars(root / "v.list")
     sources = _sources(inputs, notes)
+    titles = _page_titles(site.tree_titles(), sources)
     element_owners = _element_sources(sources)
 
     # Unplaced topics fall back to the resolves_map layout; the rendered

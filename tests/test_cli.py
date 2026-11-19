@@ -93,3 +93,39 @@ def test_assets_are_copied_into_docs_assets(tmp_path):
     )
     assert (docs / "assets" / "images" / "tiny.png").read_bytes() == b"png"
     assert (docs / "assets" / "resources" / "doc.zip").read_bytes() == b"zip"
+
+
+def test_authored_topic_titles_win_over_stem_derived_ones(tmp_path):
+    # Task-11 batch 1: with no source H1 the page title is the authored
+    # <topic title="…"> (what the old web help displayed), not the
+    # stem-derived j.tree fallback; an explicit toc-element title still
+    # wins over both, and a source H1 wins over everything (R-16).
+    topics = tmp_path / "topics"
+    topics.mkdir()
+    (topics / "a.md").write_text("# Source H1\n\nProse.\n", encoding="utf-8")
+    (topics / "B.topic").write_text('<topic title="Authored B"><p>x</p></topic>', encoding="utf-8")
+    (topics / "C.topic").write_text('<topic title="Authored C"><p>y</p></topic>', encoding="utf-8")
+    (tmp_path / "j.tree").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<instance-profile id="t" start-page="a.md">\n'
+        '  <toc-element topic="a.md"/>\n'
+        '  <toc-element topic="B.topic" title="Tree override"/>\n'
+        '  <toc-element topic="C.topic"/>\n'
+        "</instance-profile>\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "v.list").write_text("<vlist/>", encoding="utf-8")
+    docs = tmp_path / "docs"
+    assert write_docs([topics], docs, copy_assets=False) == 0
+    assert (docs / "index.md").read_text(encoding="utf-8").startswith("# Source H1")
+    assert (docs / "b.md").read_text(encoding="utf-8").startswith("# Tree override")
+    assert (docs / "c.md").read_text(encoding="utf-8").startswith("# Authored C")
+
+
+def test_real_corpus_pages_carry_their_authored_titles(tmp_path):
+    docs = tmp_path / "docs"
+    write_docs([REPO / "Writerside" / "topics"], docs, copy_assets=False)
+    assert (docs / "faq.md").read_text(encoding="utf-8").startswith("# Frequently asked questions")
+    assert (docs / "features" / "filament-toolbox" / "filament-creation.md").read_text(
+        encoding="utf-8"
+    ).startswith("# Generating filaments")

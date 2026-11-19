@@ -1,7 +1,5 @@
 # Annotations
 
-<a id="Annotations"></a>
-
 JIPipe organizes data in tables that have a specific format:
 
 - Each table contains at least one column that contains the primary data of this row. The type of data allowed to be stored in this column is determined by this table (e.g., images, plots, ROI, ...)

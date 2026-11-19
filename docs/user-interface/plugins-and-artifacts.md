@@ -1,7 +1,5 @@
 # Plugins and artifacts
 
-<a id="Plugins-and-artifacts"></a>
-
 Similar to ImageJ, JIPipe is modular and can be extended with a variety of functions. Plugins add new nodes, data types, and more features. When you install JIPipe, it ships with all plugins provided by us. All plugins are enabled and work as-is. No additional configuration is needed.
 
 Artifacts are JIPipe's way to distribute third-party tools like Ilastik, Cellpose, Python, or R. We uploaded these tools to a [centralized repository](https://jipipe.hki-jena.de/nexus/), so users do not have to download and install them manually.

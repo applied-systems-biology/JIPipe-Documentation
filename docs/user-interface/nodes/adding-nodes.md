@@ -1,7 +1,5 @@
 # Adding nodes
 
-<a id="Adding-nodes"></a>
-
 Nodes can be added via the **Add nodes** panel or the **Find matching node** dialog. This article will explain both methods of inserting new processing steps into a pipeline.
 
 ## Add nodes panel

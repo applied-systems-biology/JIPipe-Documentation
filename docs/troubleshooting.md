@@ -1,7 +1,5 @@
 # Troubleshooting
 
-<a id="Troubleshooting"></a>
-
 ## Windows: Fiji/JIPipe are not starting
 
 Please note that the first startup might take longer due to antivirus scanner checks. Check the task manager for the ImageJ/Fiji/JIPipe process.
@@ -36,7 +34,7 @@ JIPipe will mitigate some issues starting with version 5.0.0 due to the usage of
 
 This can happen if you use projects from other operating systems are utilized. There is also a known bug with JIPipe versions 4.0.0 and 4.1.0 where an error with the automatic artifact selection fails to find a replacement.
 
-If you encounter issues with artifacts, please open the artifact settings by navigating to **Info settings → Settings → Plugins** and selecting the affected third-party artifact. Select another artifact via the **Configure ...** button.
+If you encounter issues with artifacts, please open the artifact settings by navigating to **Info & settings → Settings → Plugins** and selecting the affected third-party artifact. Select another artifact via the **Configure ...** button.
 
 [Here](user-interface/plugins-and-artifacts.md) you can learn more about artifacts.
 

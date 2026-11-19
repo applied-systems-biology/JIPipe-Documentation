@@ -1,7 +1,5 @@
 # Graph partitions
 
-<a id="Graph-partitions"></a>
-
 JIPipe allows to *partition* the workflow into units that are executed one-after-the other. The feature should not be mixed up with [graph compartments](graph-compartments.md) that instead separate the pipeline *visually*
 
 !!! tip

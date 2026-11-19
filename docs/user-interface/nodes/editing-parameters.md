@@ -1,7 +1,5 @@
 # Editing parameters
 
-<a id="Editing-parameters"></a>
-
 All parameters relevant to a node are displayed in the **Parameters** tab that can be accessed by selecting exactly one node. By default, it can be found on the right-hand side of the interface. ![Screenshot](../../assets/images/ui_sidebar_parameters_annotated.png){ loading=lazy }
 
 `➊ Search bar`

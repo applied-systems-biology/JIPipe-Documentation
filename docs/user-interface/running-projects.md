@@ -1,7 +1,5 @@
 # Running projects
 
-<a id="Running-projects"></a>
-
 !!! note
 
     If you want to follow along without creating a project from scratch, you can download an [example project](../assets/resources/blobs-example-single.zip) . Just extract the *.zip file and open the blobs-example.jip in JIPipe.

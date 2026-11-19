@@ -1,7 +1,5 @@
 # Adaptive parameters
 
-<a id="Adaptive-parameters"></a>
-
 Adaptive parameters allow to dynamically calculate the parameter values using an [expression](../../concepts/expressions.md) , even if the parameter itself is not expression-based. The feature is for example useful, if you want to set the radius of a median filter based on a precalculated value stored within [annotations](../../concepts/annotations.md).
 
 ## Creating an adaptive parameter

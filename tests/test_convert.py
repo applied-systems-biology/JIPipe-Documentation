@@ -155,6 +155,37 @@ def test_seealso_becomes_related_topic_list():
 def test_misc_is_dropped():
     assert "unused" not in md("<misc>unused</misc>")
 
+def test_predefined_entities_survive_in_code_blocks_and_text():
+    # Task-11 batch 1: inside ``_parse_full``'s synthetic ``<ww-body>`` a
+    # ``<!DOCTYPE>`` made recover mode drop even the predefined entities;
+    # ``IF_ELSE(1 &lt; 3)`` came out as ``IF_ELSE(1  3)``.
+    source = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+              '<!DOCTYPE topic SYSTEM "https://resources.jetbrains.com/writerside/1.0/xhtml-entities.dtd">\n'
+              '<topic title="T"><code-block lang="JavaScript">IF_ELSE(1 &lt; 3, a &gt; b, x &amp; y)</code-block>'
+              "<p>Path is C:\\dir &gt; sub</p></topic>")
+    out = Converter(VENUE, VARS).convert_text(source, "concepts/starter.md", "T", 1)
+    assert "IF_ELSE(1 < 3, a > b, x & y)" in out
+    assert "Path is C:\\dir &gt; sub" in out  # inline text is entity-escaped for output
+
+def test_raw_lt_inside_attribute_value_is_repaired():
+    # R-integration's ``<def title="<Returns>">`` is ill-formed XML; recover
+    # mode re-synced after it and dropped the entities of everything after.
+    source = ('<topic title="T"><deflist>'
+              '<def title="<Returns>">(String) The path</def>'
+              '<def title="slot"><code-block>df &lt;- JIPipe.GetInput(slot)</code-block></def>'
+              "</deflist></topic>")
+    out = md(source)
+    assert "`<Returns>`" in out and "df <- JIPipe.GetInput(slot)" in out
+
+def test_titled_procedure_keeps_its_heading():
+    # Task-11 batch 1: Writerside renders a procedure's title above the
+    # steps (the old web help: an <h3> inside ``procedure-steps``); the
+    # renderer used to drop it, losing the section heading.
+    out = md('<procedure title="Installing JIPipe as plugin"><step>Do it.</step>'
+             "<step>Done.</step></procedure>")
+    assert out.startswith("# T\n\n### Installing JIPipe as plugin\n\n1. Do it.\n2. Done.")
+    assert md("<procedure><step>Untitled stays bare.</step></procedure>").startswith("# T\n\n1.")
+
 def test_starting_page_cards_and_buttons():
     out = md("<section-starting-page><title>Welcome</title><description>Hi</description>"
              '<spotlight><a href="Annotations.topic" summary="S">Learn</a></spotlight>'

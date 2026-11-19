@@ -1,7 +1,5 @@
 # External parameters
 
-<a id="External-parameters"></a>
-
 External parameters are used if you want to run a node for multiple parameter sets. For example, you want to run a **Median filter 2D** with radii 3, 5, 7, and 12 without creating four copies of the node. As the feature was designed to handle parameter *set* , you even make more advanced arrangements of multiple parameter combinations to be tested.
 
 ## Enabling external parameters
