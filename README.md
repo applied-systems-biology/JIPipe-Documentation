@@ -38,9 +38,10 @@ there are no broken internal links, no missing images or resources, and no inval
 in CI once the hosting pipeline lands (phase 2).
 
 The `optimize` plugin (image compression) is gated on the environment: it is
-enabled when `CI=true`, and local builds skip it. Note that a set-but-empty
-`CI=""` counts as *unset* for the `!ENV` gate — use `CI=true` or leave the
-variable unset entirely.
+enabled when `CI=true`, and local builds skip it. Gotcha: with mkdocs 1.6 the
+`!ENV` gate treats a *set-but-empty* `CI=""` as present, resolves it to null,
+and the plugin falls back to its default — so `CI=""` *enables* optimization.
+Leave `CI` unset entirely (or set `CI=false`) to skip it locally.
 
 ## Where content lives
 
